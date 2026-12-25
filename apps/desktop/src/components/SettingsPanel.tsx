@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { DEFAULT_SETTINGS, type ModeOverride, type PanelId, type Settings } from "@lol/domain";
+import "./SettingsPanel.css";
 
 const PANEL_IDS: PanelId[] = ["topBar", "teamItems", "yourBuild", "augments", "yourStats", "enemyThreats", "objectives"];
 
@@ -59,48 +60,65 @@ export function SettingsPanel(): React.JSX.Element | null {
 
   return (
     <div className="settings-panel">
-      {PANEL_IDS.map((id) => (
-        <label key={id}>
+      <section className="settings-group">
+        <h2 className="settings-group-title">Panels</h2>
+        {PANEL_IDS.map((id) => (
+          <label key={id}>
+            <input
+              type="checkbox"
+              data-testid={`panel-${id}`}
+              checked={settings.panels[id]}
+              onChange={() => togglePanel(id)}
+            />
+            {LABELS[id]}
+          </label>
+        ))}
+      </section>
+      <section className="settings-group">
+        <h2 className="settings-group-title">Display</h2>
+        <label>
+          Opacity
           <input
-            type="checkbox"
-            data-testid={`panel-${id}`}
-            checked={settings.panels[id]}
-            onChange={() => togglePanel(id)}
+            type="range"
+            data-testid="opacity"
+            min={0.3}
+            max={1}
+            step={0.05}
+            value={settings.opacity}
+            onChange={(event) => changeOpacity(Number(event.target.value))}
           />
-          {LABELS[id]}
+          <span className="settings-value">{settings.opacity.toFixed(2)}</span>
         </label>
-      ))}
-      <label>
-        Opacity
-        <input
-          type="range"
-          data-testid="opacity"
-          min={0.3}
-          max={1}
-          step={0.05}
-          value={settings.opacity}
-          onChange={(event) => changeOpacity(Number(event.target.value))}
-        />
-        {settings.opacity.toFixed(2)}
-      </label>
-      <label>
-        Mode
-        <select
-          data-testid="mode"
-          value={settings.mode}
-          onChange={(event) => changeMode(event.target.value as ModeOverride)}
-        >
-          {MODES.map((mode) => (
-            <option key={mode.value} value={mode.value}>
-              {mode.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <div>
-        <span>Hotkey: </span>
-        <span data-testid="hotkey">{settings.hotkey}</span>
-      </div>
+      </section>
+      <section className="settings-group">
+        <h2 className="settings-group-title">Game mode</h2>
+        <label>
+          Mode
+          <select
+            data-testid="mode"
+            value={settings.mode}
+            onChange={(event) => changeMode(event.target.value as ModeOverride)}
+          >
+            {MODES.map((mode) => (
+              <option key={mode.value} value={mode.value}>
+                {mode.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p className="settings-value">
+          The game API does not report the mode, so pick Mayhem here to show augment picks.
+        </p>
+      </section>
+      <section className="settings-group">
+        <h2 className="settings-group-title">Hotkey</h2>
+        <div>
+          <span>Show / hide overlay: </span>
+          <span className="settings-value" data-testid="hotkey">
+            {settings.hotkey}
+          </span>
+        </div>
+      </section>
     </div>
   );
 }

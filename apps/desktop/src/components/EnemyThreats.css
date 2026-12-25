@@ -1,28 +1,50 @@
 .enemy-threats {
   position: absolute;
   top: 50%;
-  right: 12px;
+  right: 14px;
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  pointer-events: none;
-}
-
-.enemy-threats h2 {
-  margin: 0;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  gap: 7px;
+  min-width: 230px;
 }
 
 .threat-row {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   align-items: center;
 }
 
-.threat-row .dead {
-  color: #ff6b6b;
+.threat-row.is-dead {
+  opacity: 0.45;
+}
+
+.threat-name {
+  font-weight: 600;
+  min-width: 76px;
+}
+
+.threat-row.is-dead .threat-name {
+  text-decoration: line-through;
+}
+
+.threat-dead {
+  font-size: 10px;
   font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--red);
+}
+
+.threat-spells {
+  display: inline-flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.threat-spell {
+  font-size: 11px;
+  color: var(--muted);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 2px;
+  padding: 1px 5px;
 }

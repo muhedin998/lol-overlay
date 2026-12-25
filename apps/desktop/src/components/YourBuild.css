@@ -1,29 +1,89 @@
 .your-build {
   position: absolute;
-  bottom: 12px;
-  left: 12px;
-  pointer-events: none;
-}
-
-.your-build h2 {
-  margin: 0 0 6px;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  bottom: 14px;
+  left: 14px;
+  min-width: 300px;
 }
 
 .your-build-next {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   align-items: center;
+}
+
+.your-build-next img {
+  border: 1px solid var(--panel-border);
+}
+
+.your-build-next-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+}
+
+.your-build-next-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+.your-build-next-why {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.your-build-next-gold {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.gold-track {
+  display: block;
+  height: 3px;
+  margin-top: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.gold-fill {
+  display: block;
+  height: 100%;
+  background: var(--muted);
+  transition: width 0.4s ease;
+}
+
+.gold-fill.is-ready {
+  background: var(--gold);
+}
+
+.your-build-done {
+  margin: 0;
+  color: var(--muted);
 }
 
 .your-build-path {
   display: flex;
-  gap: 4px;
-  margin-top: 6px;
+  gap: 5px;
+  margin-top: 10px;
 }
 
-.your-build-path .owned {
-  opacity: 0.45;
+.your-build-slot {
+  display: inline-flex;
+  opacity: 0.38;
+  filter: grayscale(0.7);
+}
+
+.your-build-slot.owned {
+  opacity: 1;
+  filter: none;
+}
+
+.your-build-slot img {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.your-build-slot.owned img {
+  border-color: var(--gold);
 }

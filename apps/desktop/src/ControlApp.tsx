@@ -1,4 +1,5 @@
 import { SettingsPanel } from "./components/SettingsPanel.js";
+import "./ControlApp.css";
 
 export function ControlApp(): React.JSX.Element {
   return (

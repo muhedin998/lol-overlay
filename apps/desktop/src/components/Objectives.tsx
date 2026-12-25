@@ -1,11 +1,12 @@
 import type { ObjectiveCountdown } from "@lol/domain";
+import { formatTime } from "../shared/formatTime.js";
 import "./Objectives.css";
 
-function formatTime(totalSec: number): string {
-  const minutes = Math.floor(totalSec / 60);
-  const seconds = totalSec % 60;
-  return `${minutes}:${String(seconds).padStart(2, "0")}`;
-}
+const LABELS: Record<ObjectiveCountdown["kind"], string> = {
+  dragon: "Dragon",
+  baron: "Baron",
+  riftHerald: "Herald",
+};
 
 export function Objectives({
   objectives,
@@ -15,8 +16,12 @@ export function Objectives({
   return (
     <div className="panel objectives" data-testid="panel-objectives">
       {objectives.map((objective) => (
-        <span key={objective.kind}>
-          {objective.kind} in {formatTime(objective.secondsRemaining)}
+        <span
+          key={objective.kind}
+          className={`objective-chip${objective.secondsRemaining <= 0 ? " is-ready" : ""}`}
+        >
+          <span className="objective-kind">{LABELS[objective.kind]}</span>
+          <span className="objective-time num">{formatTime(objective.secondsRemaining)}</span>
         </span>
       ))}
     </div>

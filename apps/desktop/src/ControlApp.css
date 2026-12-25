@@ -1,0 +1,16 @@
+.control-root {
+  pointer-events: auto;
+  min-height: 100vh;
+  padding: 28px 32px;
+  background: var(--ink-950);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+}
+
+.control-root h1 {
+  margin: 0 0 20px;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--gold-bright);
+}
