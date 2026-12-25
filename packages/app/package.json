@@ -3,6 +3,11 @@
   "version": "0.0.0",
   "type": "module",
   "private": true,
+  "dependencies": {
+    "@lol/domain": "workspace:*",
+    "@lol/live-client": "workspace:*",
+    "@lol/ports": "workspace:*"
+  },
   "exports": {
     ".": "./src/index.ts"
   }
