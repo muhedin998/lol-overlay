@@ -1,5 +1,6 @@
 import { app, BrowserWindow, globalShortcut, ipcMain, screen } from "electron";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { AUGMENTS, createOverlayService } from "@lol/app";
 import { DataDragonCache, DataDragonRepository, defaultFetchJson } from "@lol/data-dragon";
 import type { Settings } from "@lol/domain";
@@ -13,7 +14,9 @@ let service: ReturnType<typeof createOverlayService> | null = null;
 function rendererUrl(kind: "overlay" | "control"): string {
   const devServerUrl = process.env.VITE_DEV_SERVER_URL;
   if (devServerUrl) return `${devServerUrl.replace(/\/$/, "")}?window=${kind}`;
-  const url = new URL("../dist/index.html", import.meta.url);
+  // Same Vite data:-URL inlining trap as PRELOAD_PATH: resolve from the
+  // real file URL of this module instead of `new URL(..., import.meta.url)`.
+  const url = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), "..", "dist", "index.html"));
   url.search = `?window=${kind}`;
   return url.toString();
 }

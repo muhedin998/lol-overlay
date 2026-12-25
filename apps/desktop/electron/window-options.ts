@@ -1,7 +1,11 @@
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { BrowserWindow, BrowserWindowConstructorOptions } from "electron";
 
-export const PRELOAD_PATH = fileURLToPath(new URL("./preload.js", import.meta.url));
+// Resolve via import.meta.url directly: Vite inlines `new URL("./x", import.meta.url)`
+// as a data: asset URL at build time, which fileURLToPath rejects.
+const here = dirname(fileURLToPath(import.meta.url));
+export const PRELOAD_PATH = join(here, "preload.js");
 
 export function configureOverlayWindow(
   win: Pick<BrowserWindow, "setIgnoreMouseEvents" | "setFocusable" | "setAlwaysOnTop">,

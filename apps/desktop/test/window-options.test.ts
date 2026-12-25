@@ -1,5 +1,13 @@
+import { isAbsolute } from "node:path";
 import { describe, expect, it } from "vitest";
-import { configureOverlayWindow, overlayWindowOptions } from "../electron/window-options.js";
+import { configureOverlayWindow, overlayWindowOptions, PRELOAD_PATH } from "../electron/window-options.js";
+
+describe("PRELOAD_PATH", () => {
+  it("is an absolute filesystem path to preload.js (not a data: URL)", () => {
+    expect(isAbsolute(PRELOAD_PATH)).toBe(true);
+    expect(PRELOAD_PATH.replaceAll("\\", "/").endsWith("/preload.js")).toBe(true);
+  });
+});
 
 describe("overlayWindowOptions", () => {
   it("returns a transparent, frameless, always-on-top window sized to the display", () => {
