@@ -54,7 +54,13 @@ function normalizePlayer(raw: RawRecord): PlayerState {
 
 function normalizeEvents(raw: unknown, players: PlayerState[]): GameEvent[] {
   if (!isRecord(raw) || !Array.isArray(raw.Events)) return [];
-  const bySummonerName = new Map(players.map((player) => [player.summonerName, player]));
+  // KillerName arrives without the riot tag ("EvoLuci4n" vs "EvoLuci4n#EUNE"),
+  // so index by both the full name and the tag-stripped name.
+  const bySummonerName = new Map<string, PlayerState>();
+  for (const player of players) {
+    bySummonerName.set(player.summonerName, player);
+    bySummonerName.set(player.summonerName.split("#")[0], player);
+  }
   const events: GameEvent[] = [];
   for (const entry of raw.Events) {
     if (!isRecord(entry) || typeof entry.EventName !== "string") continue;

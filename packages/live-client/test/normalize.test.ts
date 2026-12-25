@@ -102,9 +102,14 @@ describe("normalizeLiveData", () => {
       "ChampionKill",
       "FirstBlood",
     ]);
-    // KillerName "EvoLuci4n" does not match any playerlist summonerName
-    // ("EvoLuci4n#EUNE"), so team/championName are omitted, not guessed.
-    expect(state.events[2]).toEqual({ name: "ChampionKill", timeSec: expect.closeTo(136.443909, 5) });
+    // KillerName "EvoLuci4n" matches playerlist summonerName "EvoLuci4n#EUNE"
+    // once the riot tag is stripped, so team/championName are derived.
+    expect(state.events[2]).toEqual({
+      name: "ChampionKill",
+      timeSec: expect.closeTo(136.443909, 5),
+      team: "blue",
+      championName: "Riven",
+    });
     expect(state.events[3]).toEqual({ name: "FirstBlood", timeSec: expect.closeTo(136.443909, 5) });
   });
 
