@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { configureOverlayWindow, overlayWindowOptions, PRELOAD_PATH } from "../electron/window-options.js";
 
 describe("PRELOAD_PATH", () => {
-  it("is an absolute filesystem path to preload.js (not a data: URL)", () => {
+  it("is an absolute filesystem path to the CJS preload (not a data: URL)", () => {
     expect(isAbsolute(PRELOAD_PATH)).toBe(true);
-    expect(PRELOAD_PATH.replaceAll("\\", "/").endsWith("/preload.js")).toBe(true);
+    expect(PRELOAD_PATH.replaceAll("\\", "/").endsWith("/preload.cjs")).toBe(true);
   });
 });
 

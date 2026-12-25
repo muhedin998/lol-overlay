@@ -6,7 +6,7 @@
   "private": true,
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build -c vite.electron.config.ts",
+    "build": "vite build && vite build -c vite.electron.config.ts && vite build -c vite.preload.config.ts",
     "start": "electron .",
     "dist:win": "pnpm build && electron-builder --win"
   },
