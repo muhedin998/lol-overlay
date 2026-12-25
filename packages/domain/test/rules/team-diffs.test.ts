@@ -3,16 +3,27 @@ import { computeTeamDiffs } from "../../src/rules/team-diffs.js";
 import { makeGameState, makePlayer } from "../factories.js";
 
 describe("computeTeamDiffs", () => {
-  it("sums gold and kills per team, blue minus red", () => {
+  it("estimates gold from item prices, CS, kills, and assists (ignoring totalGold)", () => {
     const state = makeGameState({
       players: [
-        makePlayer({ team: "blue", scores: { kills: 3, deaths: 0, assists: 0, creepScore: 0, totalGold: 5000 } }),
+        // 1000 item + 10 CS*21 + 3 kills*300 + 2 assists*150 = 2410
+        makePlayer({
+          team: "blue",
+          items: [{ itemId: 1, displayName: "Item", price: 1000 }],
+          scores: { kills: 3, deaths: 0, assists: 2, creepScore: 10, totalGold: 5000 },
+        }),
+        // 0 + 1 kill*300 = 300
         makePlayer({ team: "blue", scores: { kills: 1, deaths: 0, assists: 0, creepScore: 0, totalGold: 3000 } }),
-        makePlayer({ team: "red", scores: { kills: 2, deaths: 0, assists: 0, creepScore: 0, totalGold: 6000 } }),
+        // 500 item + 20 CS*21 + 2 kills*300 = 1520
+        makePlayer({
+          team: "red",
+          items: [{ itemId: 2, displayName: "Item", price: 500 }],
+          scores: { kills: 2, deaths: 0, assists: 0, creepScore: 20, totalGold: 6000 },
+        }),
       ],
     });
     expect(computeTeamDiffs(state)).toEqual({
-      goldDiff: 2000,
+      goldDiff: 1190,
       killDiff: 2,
       towerDiff: 0,
       dragonDiff: 0,

@@ -74,7 +74,7 @@ describe("buildOverlayState", () => {
     expect(result.settings).toBe(DEFAULT_SETTINGS);
     expect(result.ddragonVersion).toBeNull();
     expect(result.recommendations.diffs).toEqual({
-      goldDiff: 2000,
+      goldDiff: 960, // estimated: 2 kills*300 + 1 assist*150 + 10 CS*21
       killDiff: 2,
       towerDiff: 1,
       dragonDiff: 0,
@@ -92,7 +92,7 @@ describe("buildOverlayState", () => {
   it("computes diffs and objectives with a null catalog, leaving build and augment slots empty", () => {
     const result = buildOverlayState(makeState(), null, DEFAULT_SETTINGS, augments);
 
-    expect(result.recommendations.diffs.goldDiff).toBe(2000);
+    expect(result.recommendations.diffs.goldDiff).toBe(960);
     expect(result.recommendations.diffs.towerDiff).toBe(1);
     expect(result.recommendations.objectives).toHaveLength(3);
     expect(result.recommendations.nextItem).toBeNull();

@@ -24,7 +24,7 @@ export function TopBar({
     <div className="panel top-bar" data-testid="panel-top-bar">
       <span className="top-bar-time">{formatTime(gameTimeSec)}</span>
       {isMayhem && <span className="top-bar-badge">Mayhem</span>}
-      <span>Gold {signed(diffs.goldDiff)}</span>
+      <span>est. gold {signed(diffs.goldDiff)}</span>
       <span>Kills {signed(diffs.killDiff)}</span>
       <span>Towers {signed(diffs.towerDiff)}</span>
       <span>Dragons {signed(diffs.dragonDiff)}</span>
