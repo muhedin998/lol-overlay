@@ -12,6 +12,10 @@ function stringList(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string") : [];
 }
 
+export function isValidGameDataJson(payload: unknown): boolean {
+  return isRecord(payload) && isRecord(payload.data) && !Array.isArray(payload.data);
+}
+
 function dataOf(payload: unknown): Record<string, unknown> {
   if (!isRecord(payload) || !isRecord(payload.data)) {
     throw new Error("invalid Data Dragon payload");

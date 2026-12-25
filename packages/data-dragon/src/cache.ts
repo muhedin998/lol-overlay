@@ -32,15 +32,19 @@ export class DataDragonCache {
     await writeFile(path, JSON.stringify(data), "utf8");
   }
 
-  async latestCachedVersion(): Promise<string | null> {
+  async cachedVersions(): Promise<string[]> {
     let entries;
     try {
       entries = await readdir(this.rootDir, { withFileTypes: true });
     } catch {
-      return null;
+      return [];
     }
     const versions = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
-    versions.sort(compareVersions);
-    return versions.at(-1) ?? null;
+    versions.sort((a, b) => compareVersions(b, a)); // Newest first.
+    return versions;
+  }
+
+  async latestCachedVersion(): Promise<string | null> {
+    return (await this.cachedVersions()).at(0) ?? null;
   }
 }

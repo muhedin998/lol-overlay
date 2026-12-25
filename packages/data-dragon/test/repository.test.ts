@@ -63,6 +63,57 @@ describe("DataDragonRepository", () => {
     expect(catalog?.items.get(1001)?.goldTotal).toBe(1100);
   });
 
+  it("partial newer download (champion OK, item fails) falls back to the older complete cache", async () => {
+    const root = await mkdtemp(join(tmpdir(), "ddragon-repo-"));
+    const cache = new DataDragonCache(root);
+    await new DataDragonRepository(cache, fakeFetchJson(["15.0.1"])).ensureLatest();
+
+    const partial: FetchJson = vi.fn(async (url: string) => {
+      if (url.endsWith("/api/versions.json")) return ["15.1.1"];
+      if (url.includes("/champion.json")) {
+        return {
+          data: {
+            Lux: {
+              id: "Lux",
+              name: "Lux",
+              tags: ["Mage"],
+              stats: { attackdamage: 50, armor: 20, spellblock: 30, hp: 500 },
+            },
+          },
+        };
+      }
+      throw new Error("item download failed");
+    });
+    const repo = new DataDragonRepository(cache, partial);
+    await expect(repo.ensureLatest()).resolves.toBeUndefined();
+    const catalog = await repo.getCatalog();
+    expect(catalog?.champions.get("Ahri")?.name).toBe("Ahri");
+    expect(catalog?.champions.get("Lux")).toBeUndefined();
+    expect(catalog?.items.get(1001)?.goldTotal).toBe(1100);
+  });
+
+  it("does not cache a downloaded payload without a data record, and re-fetches it next time", async () => {
+    const root = await mkdtemp(join(tmpdir(), "ddragon-repo-"));
+    const cache = new DataDragonCache(root);
+    let championValid = false;
+    const fetchJson: FetchJson = vi.fn(async (url: string) => {
+      if (url.endsWith("/api/versions.json")) return ["15.1.1"];
+      if (url.includes("/champion.json")) return championValid ? championJson : { version: "15.1.1" };
+      if (url.includes("/item.json")) return itemJson;
+      throw new Error(`unexpected URL: ${url}`);
+    });
+    const repo = new DataDragonRepository(cache, fetchJson);
+    await expect(repo.ensureLatest()).resolves.toBeUndefined();
+    await expect(cache.read("15.1.1", "champion")).resolves.toBeNull();
+    await expect(repo.getCatalog()).resolves.toBeNull();
+
+    championValid = true;
+    await repo.ensureLatest();
+    const catalog = await repo.getCatalog();
+    expect(catalog?.champions.get("Ahri")?.name).toBe("Ahri");
+    expect(catalog?.items.get(1001)?.goldTotal).toBe(1100);
+  });
+
   it("cold cache + network failure returns null and ensureLatest does not throw", async () => {
     const root = await mkdtemp(join(tmpdir(), "ddragon-repo-"));
     const failing: FetchJson = vi.fn(async () => {
