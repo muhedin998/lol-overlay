@@ -8,6 +8,15 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
+    files: ["scripts/**/*.mjs"],
+    languageOptions: {
+      globals: {
+        console: "readonly",
+        process: "readonly",
+      },
+    },
+  },
+  {
     // Import boundaries (allowlist style via regex negative lookahead —
     // the `group`/`!` form cannot re-include under a `**` catch-all in the
     // underlying `ignore` matcher; no-restricted-imports matches specifiers
