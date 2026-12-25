@@ -14,13 +14,7 @@ const str = (value: unknown, fallback = ""): string =>
 const bool = (value: unknown, fallback = false): boolean =>
   typeof value === "boolean" ? value : fallback;
 
-// shortcut: synthetic-only values (docs/probe-findings.md is UNVERIFIED);
-// a real capture may need this one function changed.
-export function detectMayhem(gameData: Record<string, unknown>): boolean {
-  return gameData.gameMode === "ARAM" && gameData.queueId === 1800;
-}
-
-function normalizePlayer(raw: RawRecord, now: number): PlayerState {
+function normalizePlayer(raw: RawRecord): PlayerState {
   const items = Array.isArray(raw.items)
     ? raw.items.filter(isRecord).map((item) => ({
         itemId: num(item.itemID),
@@ -28,15 +22,17 @@ function normalizePlayer(raw: RawRecord, now: number): PlayerState {
         price: num(item.price),
       }))
     : [];
-  const summonerSpells = Array.isArray(raw.summonerSpells)
-    ? raw.summonerSpells.filter(isRecord).map((spell) => ({
-        name: str(spell.name),
-        cooldownRemainingSec: Math.max(
-          0,
-          Math.round((num(spell.cooldownExpires) - now) / 1000),
-        ),
-      }))
-    : [];
+  // The real API exposes no summoner-spell cooldowns; keep the field at 0.
+  const spells = isRecord(raw.summonerSpells) ? raw.summonerSpells : {};
+  const spell = (key: string) => {
+    const entry = spells[key];
+    return isRecord(entry) && typeof entry.displayName === "string"
+      ? { name: entry.displayName, cooldownRemainingSec: 0 }
+      : null;
+  };
+  const summonerSpells = [spell("summonerSpellOne"), spell("summonerSpellTwo")].filter(
+    (entry): entry is NonNullable<typeof entry> => entry !== null,
+  );
   const scores = isRecord(raw.scores) ? raw.scores : {};
   return {
     championName: str(raw.championName),
@@ -50,17 +46,17 @@ function normalizePlayer(raw: RawRecord, now: number): PlayerState {
       deaths: num(scores.deaths),
       assists: num(scores.assists),
       creepScore: num(scores.creepScore),
-      totalGold: num(scores.totalGold),
+      totalGold: 0,
     },
     summonerSpells,
   };
 }
 
-function normalizeEvents(raw: RawRecord, players: PlayerState[]): GameEvent[] {
-  if (!isRecord(raw.events) || !Array.isArray(raw.events.EventList)) return [];
+function normalizeEvents(raw: unknown, players: PlayerState[]): GameEvent[] {
+  if (!isRecord(raw) || !Array.isArray(raw.Events)) return [];
   const bySummonerName = new Map(players.map((player) => [player.summonerName, player]));
   const events: GameEvent[] = [];
-  for (const entry of raw.events.EventList) {
+  for (const entry of raw.Events) {
     if (!isRecord(entry) || typeof entry.EventName !== "string") continue;
     const event: GameEvent = { name: entry.EventName, timeSec: num(entry.EventTime) };
     const killer = typeof entry.KillerName === "string" ? bySummonerName.get(entry.KillerName) : undefined;
@@ -73,27 +69,42 @@ function normalizeEvents(raw: RawRecord, players: PlayerState[]): GameEvent[] {
   return events;
 }
 
-export function normalizeAllGame(raw: unknown, now: number = Date.now()): GameState | null {
-  if (!isRecord(raw)) return null;
-  const gameData = raw.gameData;
-  if (!isRecord(gameData) || typeof gameData.gameTime !== "number" || !Number.isFinite(gameData.gameTime)) return null;
-  if (!Array.isArray(raw.playerList)) return null;
-  const players = raw.playerList.filter(isRecord).map((player) => normalizePlayer(player, now));
+export function normalizeLiveData(input: {
+  playerlist: unknown;
+  activeplayer: unknown;
+  events: unknown;
+  gameTimeSec: number;
+  isMayhem: boolean;
+  gameMode: string;
+}): GameState | null {
+  if (!Array.isArray(input.playerlist) || !isRecord(input.activeplayer)) return null;
+  const players = input.playerlist.filter(isRecord).map(normalizePlayer);
   if (players.length === 0) return null;
 
-  const localName = isRecord(raw.localPlayer) ? raw.localPlayer.summonerName : undefined;
-  const localPlayer =
-    typeof localName === "string"
-      ? (players.find((player) => player.summonerName === localName) ?? players[0])
-      : players[0];
+  // Only the local player has a gold figure: activeplayer.currentGold.
+  // Match by summonerName, falling back to riotId.
+  const matchedIndex = players.findIndex(
+    (player) =>
+      (typeof input.activeplayer.summonerName === "string" &&
+        player.summonerName === input.activeplayer.summonerName) ||
+      (typeof input.activeplayer.riotId === "string" &&
+        player.summonerName === input.activeplayer.riotId),
+  );
+  const localIndex = matchedIndex >= 0 ? matchedIndex : 0;
+  if (matchedIndex >= 0) {
+    players[matchedIndex] = {
+      ...players[matchedIndex]!,
+      scores: { ...players[matchedIndex]!.scores, totalGold: num(input.activeplayer.currentGold) },
+    };
+  }
 
   return {
-    gameTimeSec: gameData.gameTime,
-    gameMode: str(gameData.gameMode),
-    queueId: typeof gameData.queueId === "number" ? gameData.queueId : null,
-    isMayhem: detectMayhem(gameData),
-    localPlayer,
+    gameTimeSec: input.gameTimeSec,
+    gameMode: input.gameMode,
+    queueId: null,
+    isMayhem: input.isMayhem,
+    localPlayer: players[localIndex]!,
     players,
-    events: normalizeEvents(raw, players),
+    events: normalizeEvents(input.events, players),
   };
 }

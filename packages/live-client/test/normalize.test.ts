@@ -1,138 +1,159 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { detectMayhem, normalizeAllGame } from "../src/normalize.js";
+import { normalizeLiveData } from "../src/normalize.js";
 
 const FIXTURE_DIR = join(process.cwd(), "fixtures");
-const sr = JSON.parse(readFileSync(join(FIXTURE_DIR, "sr-allgame.json"), "utf8"));
-const mayhem = JSON.parse(readFileSync(join(FIXTURE_DIR, "mayhem-allgame.json"), "utf8"));
+const load = (name: string): unknown => JSON.parse(readFileSync(join(FIXTURE_DIR, name), "utf8"));
 
-const NOW = 1764000000000;
+const playerlist = load("playerlist.json");
+const activeplayer = load("activeplayer.json");
+const events = load("eventdata.json");
 
-describe("normalizeAllGame", () => {
-  it("maps the SR fixture's gameData fields", () => {
-    const state = normalizeAllGame(sr, NOW);
+const INPUT = {
+  playerlist,
+  activeplayer,
+  events,
+  gameTimeSec: 136.5,
+  isMayhem: false,
+  gameMode: "CLASSIC",
+} as const;
+
+describe("normalizeLiveData", () => {
+  it("maps the real playerlist/activeplayer/eventdata fixtures", () => {
+    const state = normalizeLiveData(INPUT);
     expect(state).not.toBeNull();
-    expect(state!.gameTimeSec).toBe(1234.5);
+    expect(state!.gameTimeSec).toBe(136.5);
     expect(state!.gameMode).toBe("CLASSIC");
-    expect(state!.queueId).toBe(420);
+    expect(state!.queueId).toBeNull();
     expect(state!.isMayhem).toBe(false);
-    expect(state!.players).toHaveLength(10);
+    expect(state!.players).toHaveLength(7);
   });
 
-  it("picks the local player by matching localPlayer.summonerName", () => {
-    const state = normalizeAllGame(sr, NOW)!;
-    expect(state.localPlayer.summonerName).toBe("Muhed");
-    expect(state.localPlayer.championName).toBe("Ahri");
+  it("picks the local player by matching activeplayer.summonerName", () => {
+    const state = normalizeLiveData(INPUT)!;
+    expect(state.localPlayer.summonerName).toBe("EvoLuci4n#EUNE");
+    expect(state.localPlayer.championName).toBe("Riven");
     expect(state.localPlayer).toBe(state.players[0]);
   });
 
-  it("maps items with itemID -> itemId and maps scores", () => {
-    const local = normalizeAllGame(sr, NOW)!.localPlayer;
-    expect(local.items[0]).toEqual({
-      itemId: 3152,
-      displayName: "Zhonya's Hourglass",
-      price: 3250,
-    });
+  it("gives only the local player totalGold, from activeplayer.currentGold", () => {
+    const state = normalizeLiveData(INPUT)!;
+    expect(state.localPlayer.scores.totalGold).toBe(934.8018798828125);
+    for (const player of state.players.slice(1)) {
+      expect(player.scores.totalGold, player.summonerName).toBe(0);
+    }
+  });
+
+  it("maps items with itemID -> itemId, displayName, price (missing price -> 0)", () => {
+    const local = normalizeLiveData(INPUT)!.localPlayer;
+    expect(local.items[0]).toEqual({ itemId: 1055, displayName: "Doran's Blade", price: 450 });
+    const state = normalizeLiveData({
+      ...INPUT,
+      playerlist: [
+        {
+          championName: "Ahri",
+          summonerName: "Muhed",
+          team: "ORDER",
+          items: [{ itemID: 1, displayName: "Mystery" }],
+        },
+      ],
+      activeplayer: { summonerName: "Muhed", currentGold: 10 },
+    })!;
+    expect(state.localPlayer.items).toEqual([{ itemId: 1, displayName: "Mystery", price: 0 }]);
+  });
+
+  it("maps scores from the playerlist entry", () => {
+    const local = normalizeLiveData(INPUT)!.localPlayer;
     expect(local.scores).toEqual({
-      kills: 4,
-      deaths: 2,
-      assists: 6,
-      creepScore: 112,
-      totalGold: 7800,
-    });
-  });
-
-  it("maps ORDER -> blue and CHAOS -> red", () => {
-    const state = normalizeAllGame(sr, NOW)!;
-    expect(state.players.find((p) => p.summonerName === "Muhed")!.team).toBe("blue");
-    expect(state.players.find((p) => p.summonerName === "Rook")!.team).toBe("red");
-  });
-
-  it("converts cooldownExpires epoch ms to remaining seconds, clamped at 0", () => {
-    const state = normalizeAllGame(sr, NOW)!;
-    const flash = state.localPlayer.summonerSpells.find((s) => s.name === "SummonerFlash")!;
-    expect(flash.cooldownRemainingSec).toBe(12);
-    const ignite = state.localPlayer.summonerSpells.find((s) => s.name === "SummonerDot")!;
-    expect(ignite.cooldownRemainingSec).toBe(0);
-    const smite = state.players
-      .find((p) => p.summonerName === "Kira")!
-      .summonerSpells.find((s) => s.name === "SummonerSmite")!;
-    expect(smite.cooldownRemainingSec).toBe(0); // expires in the past vs NOW
-  });
-
-  it("maps events and ignores unknown fields", () => {
-    const state = normalizeAllGame(sr, NOW)!;
-    expect(state.events).toHaveLength(6);
-    expect(state.events[0]).toEqual({ name: "FirstBlood", timeSec: 218.4, team: "blue", championName: "Ahri" });
-    expect(state.events[3]).toEqual({ name: "TurretKilled", timeSec: 612.3, team: "blue", championName: "Jinx" });
-  });
-
-  it("derives team/championName from KillerName and omits them for unknown killers", () => {
-    const state = normalizeAllGame(
-      {
-        gameData: { gameTime: 10 },
-        playerList: [{ championName: "Ahri", summonerName: "Muhed", team: "ORDER" }],
-        events: { EventList: [{ EventName: "ChampionKill", EventTime: 5, KillerName: "Ghost" }] },
-      },
-      NOW,
-    )!;
-    expect(state.events).toEqual([{ name: "ChampionKill", timeSec: 5 }]);
-  });
-
-  it("returns null for NaN or infinite gameTime", () => {
-    const base = { playerList: [{ championName: "Ahri", summonerName: "Muhed", team: "ORDER" }] };
-    expect(normalizeAllGame({ ...base, gameData: { gameTime: Number.NaN } })).toBeNull();
-    expect(normalizeAllGame({ ...base, gameData: { gameTime: Infinity } })).toBeNull();
-  });
-
-  it("returns null when gameData or playerList is missing", () => {
-    expect(normalizeAllGame({ playerList: [] })).toBeNull();
-    expect(normalizeAllGame({ gameData: { gameTime: 1 } })).toBeNull();
-    expect(normalizeAllGame({ gameData: {}, playerList: [] })).toBeNull();
-    expect(normalizeAllGame(null)).toBeNull();
-    expect(normalizeAllGame("nope")).toBeNull();
-    expect(normalizeAllGame([])).toBeNull();
-  });
-
-  it("defaults a player entry missing items to items: []", () => {
-    const raw = {
-      gameData: { gameTime: 10, gameMode: "CLASSIC", queueId: 420 },
-      playerList: [{ championName: "Ahri", summonerName: "Muhed", team: "ORDER" }],
-    };
-    const state = normalizeAllGame(raw, NOW);
-    expect(state).not.toBeNull();
-    expect(state!.players[0].items).toEqual([]);
-    expect(state!.players[0].summonerSpells).toEqual([]);
-    expect(state!.players[0].scores).toEqual({
-      kills: 0,
+      kills: 1,
       deaths: 0,
       assists: 0,
-      creepScore: 0,
-      totalGold: 0,
+      creepScore: 10,
+      totalGold: 934.8018798828125,
     });
-    expect(state!.events).toEqual([]);
-    expect(state!.localPlayer).toBe(state!.players[0]);
   });
 
-  it("flags the Mayhem fixture as mayhem", () => {
-    const state = normalizeAllGame(mayhem, NOW)!;
-    expect(state.gameMode).toBe("ARAM");
-    expect(state.queueId).toBe(1800);
+  it("maps ORDER -> blue and CHAOS -> red, unknown team -> blue", () => {
+    const state = normalizeLiveData(INPUT)!;
+    expect(state.players.find((p) => p.summonerName === "EvoLuci4n#EUNE")!.team).toBe("blue");
+    expect(state.players.find((p) => p.summonerName === "Lulu Bot")!.team).toBe("red");
+    const odd = normalizeLiveData({
+      ...INPUT,
+      playerlist: [{ championName: "Ahri", summonerName: "Muhed", team: "PURPLE" }],
+      activeplayer: { summonerName: "Muhed", currentGold: 0 },
+    })!;
+    expect(odd.localPlayer.team).toBe("blue");
+  });
+
+  it("maps summoner spells from the spell object with cooldown always 0", () => {
+    const local = normalizeLiveData(INPUT)!.localPlayer;
+    expect(local.summonerSpells).toEqual([
+      { name: "Ignite", cooldownRemainingSec: 0 },
+      { name: "Flash", cooldownRemainingSec: 0 },
+    ]);
+  });
+
+  it("maps events, omitting team/championName for unknown killers and Recipient events", () => {
+    const state = normalizeLiveData(INPUT)!;
+    expect(state.events).toEqual([
+      { name: "GameStart", timeSec: 0.025995299220085145 },
+      { name: "MinionsSpawning", timeSec: 30.051481246948243 },
+      // KillerName "EvoLuci4n" does not match any playerlist summonerName
+      // ("EvoLuci4n#EUNE"), so team/championName are omitted, not guessed.
+      { name: "ChampionKill", timeSec: 136.44390869140626 },
+      // FirstBlood carries Recipient, not KillerName: no attribution.
+      { name: "FirstBlood", timeSec: 136.44390869140626 },
+    ]);
+  });
+
+  it("derives team/championName from a KillerName that matches a player", () => {
+    const state = normalizeLiveData({
+      playerlist: [{ championName: "Ahri", summonerName: "Muhed", team: "ORDER" }],
+      activeplayer: { summonerName: "Muhed", currentGold: 0 },
+      events: { Events: [{ EventName: "ChampionKill", EventTime: 5, KillerName: "Muhed" }] },
+      gameTimeSec: 10,
+      isMayhem: true,
+      gameMode: "ARAM",
+    })!;
+    expect(state.events).toEqual([{ name: "ChampionKill", timeSec: 5, team: "blue", championName: "Ahri" }]);
     expect(state.isMayhem).toBe(true);
-    expect(state.localPlayer.championName).toBe("Vi");
-  });
-});
-
-describe("detectMayhem", () => {
-  it("is true for the Mayhem fixture and false for the SR fixture", () => {
-    expect(detectMayhem(mayhem.gameData)).toBe(true);
-    expect(detectMayhem(sr.gameData)).toBe(false);
+    expect(state.gameMode).toBe("ARAM");
   });
 
-  it("requires both gameMode ARAM and queueId 1800", () => {
-    expect(detectMayhem({ gameMode: "ARAM", queueId: 420 })).toBe(false);
-    expect(detectMayhem({ gameMode: "CLASSIC", queueId: 1800 })).toBe(false);
-    expect(detectMayhem({})).toBe(false);
+  it("falls back to players[0] when activeplayer matches no playerlist entry", () => {
+    const state = normalizeLiveData({ ...INPUT, activeplayer: { summonerName: "Nobody", riotId: "Nobody#EU", currentGold: 999 } })!;
+    expect(state.localPlayer).toBe(state.players[0]);
+    expect(state.localPlayer.scores.totalGold).toBe(0);
+  });
+
+  it("matches the local player by riotId fallback", () => {
+    const state = normalizeLiveData({ ...INPUT, activeplayer: { riotId: "EvoLuci4n#EUNE", currentGold: 42 } })!;
+    expect(state.localPlayer.summonerName).toBe("EvoLuci4n#EUNE");
+    expect(state.localPlayer.scores.totalGold).toBe(42);
+  });
+
+  it("returns null for a non-array playerlist or missing activeplayer", () => {
+    expect(normalizeLiveData({ ...INPUT, playerlist: {} })).toBeNull();
+    expect(normalizeLiveData({ ...INPUT, playerlist: "nope" })).toBeNull();
+    expect(normalizeLiveData({ ...INPUT, playerlist: [] })).toBeNull();
+    expect(normalizeLiveData({ ...INPUT, activeplayer: null })).toBeNull();
+    expect(normalizeLiveData({ ...INPUT, activeplayer: undefined })).toBeNull();
+    expect(normalizeLiveData({ ...INPUT, activeplayer: "nope" })).toBeNull();
+  });
+
+  it("defaults a player entry missing items/spells/scores and tolerates bad events", () => {
+    const state = normalizeLiveData({
+      playerlist: [{ championName: "Ahri", summonerName: "Muhed", team: "ORDER" }],
+      activeplayer: { summonerName: "Muhed", currentGold: 5 },
+      events: { Events: "not-an-array" },
+      gameTimeSec: 0,
+      isMayhem: false,
+      gameMode: "UNKNOWN",
+    })!;
+    expect(state.players[0].items).toEqual([]);
+    expect(state.players[0].summonerSpells).toEqual([]);
+    expect(state.players[0].scores).toEqual({ kills: 0, deaths: 0, assists: 0, creepScore: 0, totalGold: 5 });
+    expect(state.events).toEqual([]);
   });
 });
