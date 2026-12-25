@@ -15,15 +15,25 @@ const CORE_REASON: Record<DamageType, string> = {
 };
 
 function enemyDefense(state: GameState, catalog: Catalog): { armor: number; magicResist: number } {
-  const enemies = state.players
-    .filter((player) => player.team !== state.localPlayer.team)
-    .map((player) => catalog.champions.get(player.championName))
-    .filter((champion) => champion !== undefined);
+  const enemies = state.players.filter(
+    (player) => player.team !== state.localPlayer.team && catalog.champions.has(player.championName),
+  );
   if (enemies.length === 0) return { armor: 0, magicResist: 0 };
-  return {
-    armor: enemies.reduce((sum, champion) => sum + champion.stats.armor, 0) / enemies.length,
-    magicResist: enemies.reduce((sum, champion) => sum + champion.stats.magicResist, 0) / enemies.length,
-  };
+  const averages = enemies.reduce(
+    (totals, player) => {
+      const base = catalog.champions.get(player.championName)!;
+      for (const owned of player.items) {
+        const item = catalog.items.get(owned.itemId);
+        if (item) {
+          totals.armor += item.stats.Armor ?? 0;
+          totals.magicResist += item.stats.MagicResist ?? 0;
+        }
+      }
+      return { armor: totals.armor + base.stats.armor, magicResist: totals.magicResist + base.stats.magicResist };
+    },
+    { armor: 0, magicResist: 0 },
+  );
+  return { armor: averages.armor / enemies.length, magicResist: averages.magicResist / enemies.length };
 }
 
 function templateFor(damageType: DamageType, highDefense: boolean): string[] {
@@ -60,7 +70,9 @@ export function computeNextItem(state: GameState, catalog: Catalog): NextItemRec
 
   const damageType = classifyDamageType(catalog.champions.get(state.localPlayer.championName));
   const reason = item.tags.includes("Boots")
-    ? "early_game_boots"
+    ? state.gameTimeSec < EARLY_BOOTS_SEC
+      ? "early_game_boots"
+      : "boots"
     : item.tags.includes("ArmorPenetration")
       ? enemyDefense(state, catalog).magicResist >= HIGH_MAGIC_RESIST
         ? "enemy_magic_resist_high"

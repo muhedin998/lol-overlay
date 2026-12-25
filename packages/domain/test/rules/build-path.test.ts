@@ -22,6 +22,8 @@ const catalog: Catalog = {
     [303, makeItem({ id: 303, name: "Health 3", goldTotal: 2200, tags: ["Health"] })],
     [401, makeItem({ id: 401, name: "Penetration", goldTotal: 1800, tags: ["ArmorPenetration"] })],
     [501, makeItem({ id: 501, name: "Boots", goldTotal: 300, tags: ["Boots"] })],
+    [601, makeItem({ id: 601, name: "Armor Plate", goldTotal: 900, stats: { Armor: 30 }, tags: ["Armor"] })],
+    [602, makeItem({ id: 602, name: "MR Cloak", goldTotal: 900, stats: { MagicResist: 30 }, tags: ["SpellBlock"] })],
   ]),
 };
 
@@ -43,6 +45,20 @@ describe("computeBuildPath", () => {
   it("includes an ArmorPenetration item against a high-defense enemy team", () => {
     const path = computeBuildPath(stateFor("high"), catalog);
     expect(path.some((item) => item.tags.includes("ArmorPenetration"))).toBe(true);
+  });
+
+  it("triggers penetration when enemy owned items push average resistance high despite low base stats", () => {
+    const local = makePlayer({ championName: "Jinx", team: "blue" });
+    const resistant = [
+      { itemId: 601, displayName: "Armor Plate", price: 900 },
+      { itemId: 602, displayName: "MR Cloak", price: 900 },
+    ];
+    const enemies = [
+      makePlayer({ championName: "Squishy", team: "red", items: resistant }),
+      makePlayer({ championName: "Squishy", team: "red", items: resistant }),
+    ];
+    const state = makeGameState({ gameTimeSec: 1200, localPlayer: local, players: [local, ...enemies] });
+    expect(computeBuildPath(state, catalog).some((item) => item.tags.includes("ArmorPenetration"))).toBe(true);
   });
 
   it("uses the standard path against a low-defense enemy team", () => {
@@ -92,6 +108,17 @@ describe("computeNextItem", () => {
     expect(next?.item.id).toBe(102);
     expect(next?.affordable).toBe(true); // 2000 gold >= 1700
     expect(["core_damage", "core_ability_power", "core_health", "enemy_armor_high", "enemy_magic_resist_high", "early_game_boots"]).toContain(next?.reason);
+  });
+
+  it("reasons plain boots, not early_game_boots, for a late-game boots recommendation", () => {
+    const state = stateFor("low"); // gameTimeSec 1200
+    const path = computeBuildPath(state, catalog);
+    state.localPlayer.items = path
+      .filter((item) => !item.tags.includes("Boots"))
+      .map((item) => ({ itemId: item.id, displayName: item.name, price: item.goldTotal }));
+    const next = computeNextItem(state, catalog);
+    expect(next?.item.id).toBe(501);
+    expect(next?.reason).toBe("boots");
   });
 
   it("marks an unaffordable next item", () => {
