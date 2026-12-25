@@ -1,7 +1,9 @@
 import type { Catalog, GameState, Recommendations, Settings } from "@lol/domain";
 
 export interface LiveDataSource {
-  fetchAllGame(): Promise<unknown>;
+  fetchPlayerlist(): Promise<unknown>;
+  fetchActiveplayer(): Promise<unknown>;
+  fetchEventdata(): Promise<unknown>;
 }
 
 export interface GameDataRepository {

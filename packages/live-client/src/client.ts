@@ -36,15 +36,27 @@ function defaultHttpsGet(url: string): Promise<TransportResponse> {
 export class LiveClientDataSource implements LiveDataSource {
   constructor(private readonly baseUrl = "https://127.0.0.1:2999") {}
 
-  async fetchAllGame(transport: Transport = defaultHttpsGet): Promise<unknown> {
-    const { status, body } = await transport(`${this.baseUrl}/liveclientdata/allgame`);
+  async fetchPlayerlist(transport: Transport = defaultHttpsGet): Promise<unknown> {
+    return this.fetchEndpoint("playerlist", transport);
+  }
+
+  async fetchActiveplayer(transport: Transport = defaultHttpsGet): Promise<unknown> {
+    return this.fetchEndpoint("activeplayer", transport);
+  }
+
+  async fetchEventdata(transport: Transport = defaultHttpsGet): Promise<unknown> {
+    return this.fetchEndpoint("eventdata", transport);
+  }
+
+  private async fetchEndpoint(endpoint: string, transport: Transport): Promise<unknown> {
+    const { status, body } = await transport(`${this.baseUrl}/liveclientdata/${endpoint}`);
     if (status !== 200) {
-      throw new Error(`liveclientdata/allgame returned status ${status}`);
+      throw new Error(`liveclientdata/${endpoint} returned status ${status}`);
     }
     try {
       return JSON.parse(body) as unknown;
     } catch {
-      throw new Error("liveclientdata/allgame returned invalid JSON");
+      throw new Error(`liveclientdata/${endpoint} returned invalid JSON`);
     }
   }
 }
