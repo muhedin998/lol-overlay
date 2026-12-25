@@ -78,6 +78,7 @@ export function normalizeLiveData(input: {
   gameMode: string;
 }): GameState | null {
   if (!Array.isArray(input.playerlist) || !isRecord(input.activeplayer)) return null;
+  const activeplayer = input.activeplayer;
   const players = input.playerlist.filter(isRecord).map(normalizePlayer);
   if (players.length === 0) return null;
 
@@ -85,16 +86,16 @@ export function normalizeLiveData(input: {
   // Match by summonerName, falling back to riotId.
   const matchedIndex = players.findIndex(
     (player) =>
-      (typeof input.activeplayer.summonerName === "string" &&
-        player.summonerName === input.activeplayer.summonerName) ||
-      (typeof input.activeplayer.riotId === "string" &&
-        player.summonerName === input.activeplayer.riotId),
+      (typeof activeplayer.summonerName === "string" &&
+        player.summonerName === activeplayer.summonerName) ||
+      (typeof activeplayer.riotId === "string" &&
+        player.summonerName === activeplayer.riotId),
   );
   const localIndex = matchedIndex >= 0 ? matchedIndex : 0;
   if (matchedIndex >= 0) {
     players[matchedIndex] = {
       ...players[matchedIndex]!,
-      scores: { ...players[matchedIndex]!.scores, totalGold: num(input.activeplayer.currentGold) },
+      scores: { ...players[matchedIndex]!.scores, totalGold: num(activeplayer.currentGold) },
     };
   }
 

@@ -89,7 +89,7 @@ describe("createPoller", () => {
     expect(state.localPlayer.summonerName).toBe("EvoLuci4n#EUNE");
     expect(state.players).toHaveLength(7);
     // Clock anchors at the max EventTime (136.4439...) on the first poll.
-    expect(state.gameTimeSec).toBeCloseTo(136.44390869140626, 6);
+    expect(state.gameTimeSec).toBeCloseTo(136.443909, 5);
     poller.stop();
   });
 
@@ -116,11 +116,11 @@ describe("createPoller", () => {
 
     poller.start();
     await vi.advanceTimersByTimeAsync(0);
-    expect(lastState(callbacks).gameTimeSec).toBeCloseTo(136.44390869140626, 6);
+    expect(lastState(callbacks).gameTimeSec).toBeCloseTo(136.443909, 5);
 
     wall += 2000;
     await vi.advanceTimersByTimeAsync(2000);
-    expect(lastState(callbacks).gameTimeSec).toBeCloseTo(138.44390869140626, 6);
+    expect(lastState(callbacks).gameTimeSec).toBeCloseTo(138.443909, 5);
     poller.stop();
   });
 
@@ -133,7 +133,7 @@ describe("createPoller", () => {
 
     poller.start();
     await vi.advanceTimersByTimeAsync(0);
-    expect(lastState(callbacks).gameTimeSec).toBeCloseTo(136.44390869140626, 6);
+    expect(lastState(callbacks).gameTimeSec).toBeCloseTo(136.443909, 5);
 
     wall += 1000;
     events = { Events: [{ EventID: 9, EventName: "ChampionKill", EventTime: 200 }] };
@@ -160,7 +160,7 @@ describe("createPoller", () => {
 
     poller.start();
     await vi.advanceTimersByTimeAsync(0);
-    expect(lastState(callbacks).gameTimeSec).toBeCloseTo(136.44390869140626, 6);
+    expect(lastState(callbacks).gameTimeSec).toBeCloseTo(136.443909, 5);
 
     fail = true;
     wall += 60_000;

@@ -75,7 +75,7 @@ describe("ControlApp", () => {
     await renderControlApp();
     const select = container.querySelector<HTMLSelectElement>('select[data-testid="mode"]');
     expect(select?.value).toBe("auto");
-    expect([...(select?.options ?? [])].map((option) => option.value)).toEqual([
+    expect(Array.from(select?.options ?? []).map((option) => option.value)).toEqual([
       "auto",
       "summoners-rift",
       "aram",

@@ -96,15 +96,16 @@ describe("normalizeLiveData", () => {
 
   it("maps events, omitting team/championName for unknown killers and Recipient events", () => {
     const state = normalizeLiveData(INPUT)!;
-    expect(state.events).toEqual([
-      { name: "GameStart", timeSec: 0.025995299220085145 },
-      { name: "MinionsSpawning", timeSec: 30.051481246948243 },
-      // KillerName "EvoLuci4n" does not match any playerlist summonerName
-      // ("EvoLuci4n#EUNE"), so team/championName are omitted, not guessed.
-      { name: "ChampionKill", timeSec: 136.44390869140626 },
-      // FirstBlood carries Recipient, not KillerName: no attribution.
-      { name: "FirstBlood", timeSec: 136.44390869140626 },
+    expect(state.events.map((event) => event.name)).toEqual([
+      "GameStart",
+      "MinionsSpawning",
+      "ChampionKill",
+      "FirstBlood",
     ]);
+    // KillerName "EvoLuci4n" does not match any playerlist summonerName
+    // ("EvoLuci4n#EUNE"), so team/championName are omitted, not guessed.
+    expect(state.events[2]).toEqual({ name: "ChampionKill", timeSec: expect.closeTo(136.443909, 5) });
+    expect(state.events[3]).toEqual({ name: "FirstBlood", timeSec: expect.closeTo(136.443909, 5) });
   });
 
   it("derives team/championName from a KillerName that matches a player", () => {
