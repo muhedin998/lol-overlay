@@ -5,7 +5,7 @@ import { DataDragonCache, DataDragonRepository, defaultFetchJson } from "@lol/da
 import type { Settings } from "@lol/domain";
 import { LiveClientDataSource } from "@lol/live-client";
 import { FileSettingsStore } from "@lol/settings";
-import { overlayWindowOptions, PRELOAD_PATH } from "./window-options.js";
+import { configureOverlayWindow, overlayWindowOptions, PRELOAD_PATH } from "./window-options.js";
 
 let overlayWindow: BrowserWindow | null = null;
 let service: ReturnType<typeof createOverlayService> | null = null;
@@ -38,7 +38,7 @@ void app.whenReady().then(() => {
   });
 
   overlayWindow = new BrowserWindow(overlayWindowOptions(screen.getPrimaryDisplay().workArea));
-  overlayWindow.setAlwaysOnTop(true, "screen-saver");
+  configureOverlayWindow(overlayWindow);
   void overlayWindow.loadURL(rendererUrl("overlay"));
 
   const controlWindow = new BrowserWindow({
