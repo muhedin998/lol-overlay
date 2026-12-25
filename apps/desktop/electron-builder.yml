@@ -1,0 +1,10 @@
+appId: lol.overlay
+productName: LoL Overlay
+directories:
+  output: release
+files:
+  - dist/**
+  - dist-electron/**
+  - package.json
+win:
+  target: nsis

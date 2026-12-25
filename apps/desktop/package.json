@@ -2,8 +2,21 @@
   "name": "@lol/desktop",
   "version": "0.0.0",
   "type": "module",
+  "main": "dist-electron/main.js",
   "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && vite build -c vite.electron.config.ts",
+    "start": "electron .",
+    "dist:win": "pnpm build && electron-builder --win"
+  },
   "dependencies": {
+    "@lol/app": "workspace:*",
+    "@lol/data-dragon": "workspace:*",
+    "@lol/domain": "workspace:*",
+    "@lol/live-client": "workspace:*",
+    "@lol/ports": "workspace:*",
+    "@lol/settings": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

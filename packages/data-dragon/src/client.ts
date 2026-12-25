@@ -2,7 +2,7 @@ export interface FetchJson {
   (url: string): Promise<unknown>;
 }
 
-async function defaultFetchJson(url: string): Promise<unknown> {
+export async function defaultFetchJson(url: string): Promise<unknown> {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`GET ${url} failed with status ${response.status}`);
   return response.json();

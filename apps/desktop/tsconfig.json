@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+    "paths": {
+      "@lol/*": ["../../packages/*/src/index.ts"]
+    }
+  },
+  "include": ["electron", "vite.config.ts", "vite.electron.config.ts", "test"]
+}

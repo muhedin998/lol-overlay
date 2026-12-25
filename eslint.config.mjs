@@ -3,7 +3,7 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   {
-    ignores: ["node_modules/", "dist/", "coverage/", ".superpowers/", ".playwright-mcp/"],
+    ignores: ["node_modules/", "dist/", "dist-electron/", "coverage/", ".superpowers/", ".playwright-mcp/"],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
