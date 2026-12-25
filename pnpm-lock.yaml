@@ -59,7 +59,14 @@ importers:
 
   packages/ports: {}
 
-  packages/settings: {}
+  packages/settings:
+    dependencies:
+      '@lol/domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@lol/ports':
+        specifier: workspace:*
+        version: link:../ports
 
 packages:
 

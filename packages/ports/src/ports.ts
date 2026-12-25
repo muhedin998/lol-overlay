@@ -1,0 +1,26 @@
+import type { Catalog, GameState, Recommendations, Settings } from "@lol/domain";
+
+export interface LiveDataSource {
+  fetchAllGame(): Promise<unknown>;
+}
+
+export interface GameDataRepository {
+  ensureLatest(): Promise<void>;
+  getCatalog(): Promise<Catalog | null>;
+}
+
+export interface SettingsStore {
+  load(): Settings;
+  save(patch: Partial<Settings>): Settings;
+}
+
+export interface OverlayState {
+  game: GameState;
+  recommendations: Recommendations;
+  settings: Settings;
+  ddragonVersion: string | null;
+}
+
+export interface StatePublisher {
+  publish(state: OverlayState | { type: "no-game" }): void;
+}
