@@ -103,10 +103,11 @@ describe("computeNextItem", () => {
   it("returns the first unowned path item with affordability and a fixed reason", () => {
     const state = stateFor("low");
     state.localPlayer.items = [{ itemId: 101, displayName: "Damage 1", price: 1300 }];
+    state.localPlayer.scores.totalGold = 2600;
     const next = computeNextItem(state, catalog);
     expect(next?.item.id).not.toBe(101);
-    expect(next?.item.id).toBe(102);
-    expect(next?.affordable).toBe(true); // 2000 gold >= 1700
+    expect(next?.item.id).toBe(103);
+    expect(next?.affordable).toBe(true); // 2600 gold >= 2500
     expect(["core_damage", "core_ability_power", "core_health", "enemy_armor_high", "enemy_magic_resist_high", "early_game_boots"]).toContain(next?.reason);
   });
 

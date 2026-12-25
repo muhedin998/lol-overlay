@@ -1,5 +1,6 @@
 export function formatTime(totalSec: number): string {
-  const minutes = Math.floor(totalSec / 60);
-  const seconds = totalSec % 60;
+  const whole = Math.floor(totalSec);
+  const minutes = Math.floor(whole / 60);
+  const seconds = whole % 60;
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }

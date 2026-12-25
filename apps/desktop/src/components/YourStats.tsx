@@ -27,7 +27,7 @@ export function YourStats({
           <b>CS</b> {scores.creepScore}
         </span>
         <span>
-          <b>gold</b> {scores.totalGold}
+          <b>gold</b> {Math.round(scores.totalGold)}
         </span>
         {player.isDead && <span className="your-stats-dead">dead</span>}
       </div>

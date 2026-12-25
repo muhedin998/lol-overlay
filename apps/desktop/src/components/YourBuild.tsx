@@ -43,7 +43,7 @@ export function YourBuild({
                 <>Affordable · {nextItem.item.goldTotal} gold</>
               ) : (
                 <>
-                  Not affordable · {totalGold} / {nextItem.item.goldTotal} gold
+                  Not affordable · {Math.round(totalGold)} / {nextItem.item.goldTotal} gold
                 </>
               )}
             </span>

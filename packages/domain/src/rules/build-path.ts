@@ -52,9 +52,11 @@ export function computeBuildPath(state: GameState, catalog: Catalog): ItemInfo[]
   const used = new Set<number>();
   const path: ItemInfo[] = [];
   for (const tag of selectors) {
-    const item = [...catalog.items.values()].find(
-      (candidate) => !used.has(candidate.id) && candidate.tags.includes(tag),
-    );
+    // Prefer the priciest unused item with the tag: tag-first-match in
+    // catalog order would recommend a Long Sword at 30 minutes.
+    const item = [...catalog.items.values()]
+      .filter((candidate) => !used.has(candidate.id) && candidate.tags.includes(tag))
+      .sort((a, b) => b.goldTotal - a.goldTotal)[0];
     if (item) {
       used.add(item.id);
       path.push(item);
