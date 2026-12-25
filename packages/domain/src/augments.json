@@ -1,0 +1,98 @@
+[
+  {
+    "id": "swiftly",
+    "name": "Swiftly",
+    "damageTypes": ["AD"],
+    "tags": ["Marksman"],
+    "phase": "early",
+    "description": "Attack speed and movement speed; bonus attack damage."
+  },
+  {
+    "id": "wardens-guise",
+    "name": "Warden's Guise",
+    "damageTypes": ["TANK"],
+    "tags": ["Tank"],
+    "phase": "mid",
+    "description": "Armor and health; deal bonus damage to enemies below half health."
+  },
+  {
+    "id": "dead-mans-plate",
+    "name": "Dead Man's Plate",
+    "damageTypes": ["AD", "TANK"],
+    "tags": ["Tank", "Fighter"],
+    "phase": "late",
+    "description": "Health and movement speed that increases after taking damage."
+  },
+  {
+    "id": "brute-force",
+    "name": "Brute Force",
+    "damageTypes": ["AD"],
+    "tags": ["Fighter"],
+    "phase": "early",
+    "description": "Bonus damage against enemies below half health."
+  },
+  {
+    "id": "snipers-focus",
+    "name": "Sniper's Focus",
+    "damageTypes": ["AD"],
+    "tags": ["Marksman", "Assassin"],
+    "phase": "mid",
+    "description": "Bonus attack damage and attack speed that grows with distance."
+  },
+  {
+    "id": "hand-of-justice",
+    "name": "Hand of Justice",
+    "damageTypes": ["AD", "AP"],
+    "tags": [],
+    "phase": "early",
+    "description": "Healing and damage on takedowns, scaling with kills."
+  },
+  {
+    "id": "excessive-force",
+    "name": "Excessive Force",
+    "damageTypes": ["AD", "AP"],
+    "tags": ["Fighter", "Assassin"],
+    "phase": "mid",
+    "description": "Bonus damage after moving a long distance."
+  },
+  {
+    "id": "second-wind",
+    "name": "Second Wind",
+    "damageTypes": ["TANK"],
+    "tags": ["Tank", "Comeback"],
+    "phase": "mid",
+    "description": "Regenerate health and gain bonus armor and magic resist while out of combat."
+  },
+  {
+    "id": "bulwark",
+    "name": "Bulwark",
+    "damageTypes": ["TANK"],
+    "tags": ["Tank", "Support"],
+    "phase": "late",
+    "description": "Health and armor; shields nearby allies."
+  },
+  {
+    "id": "hat-trick",
+    "name": "Hat Trick",
+    "damageTypes": ["AP"],
+    "tags": ["Mage"],
+    "phase": "late",
+    "description": "Ability power that scales with ability damage dealt."
+  },
+  {
+    "id": "true-shot-barrage",
+    "name": "True Shot Barrage",
+    "damageTypes": ["AD"],
+    "tags": ["Marksman"],
+    "phase": "late",
+    "description": "Bonus damage and attack speed while moving."
+  },
+  {
+    "id": "berserker",
+    "name": "Berserker",
+    "damageTypes": ["AD"],
+    "tags": ["Fighter", "Assassin"],
+    "phase": "early",
+    "description": "Attack speed and critical strike chance."
+  }
+]

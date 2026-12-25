@@ -1,5 +1,6 @@
 export * from "./settings.js";
 export * from "./types.js";
+export * from "./rules/augments.js";
 export * from "./rules/build-path.js";
 export * from "./rules/damage-type.js";
 export * from "./rules/enemy-threats.js";
