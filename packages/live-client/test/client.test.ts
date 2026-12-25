@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { LiveClientDataSource, type Transport } from "../src/client.js";
+import { httpsOptionsFor, LiveClientDataSource, type Transport } from "../src/client.js";
 
 describe("LiveClientDataSource.fetchAllGame", () => {
   it("resolves parsed JSON on a 200 and hits the allgame endpoint", async () => {
@@ -28,6 +28,21 @@ describe("LiveClientDataSource.fetchAllGame", () => {
     await expect(new LiveClientDataSource().fetchAllGame(transport)).rejects.toThrow();
   });
 
+describe("httpsOptionsFor", () => {
+  it("disables certificate verification only for loopback hosts", () => {
+    expect(httpsOptionsFor("https://127.0.0.1:2999/liveclientdata/allgame").rejectUnauthorized).toBe(false);
+    expect(httpsOptionsFor("https://localhost:2999/liveclientdata/allgame").rejectUnauthorized).toBe(false);
+    expect(httpsOptionsFor("https://[::1]:2999/liveclientdata/allgame").rejectUnauthorized).toBe(false);
+    expect(httpsOptionsFor("https://example.test:8443/liveclientdata/allgame").rejectUnauthorized).toBe(true);
+  });
+
+  it("keeps the 5 s timeout for every host", () => {
+    expect(httpsOptionsFor("https://127.0.0.1:2999/").timeout).toBe(5000);
+    expect(httpsOptionsFor("https://example.test:8443/").timeout).toBe(5000);
+  });
+});
+
+describe("transport failure", () => {
   it("rejects when the transport itself fails", async () => {
     const transport: Transport = async () => {
       throw new Error("connection refused");
@@ -36,4 +51,5 @@ describe("LiveClientDataSource.fetchAllGame", () => {
       "connection refused",
     );
   });
+});
 });

@@ -8,11 +8,21 @@ export interface TransportResponse {
 
 export type Transport = (url: string) => Promise<TransportResponse>;
 
-// The live client serves a self-signed cert; 5 s timeout per the plan.
+// The live client serves a self-signed cert on loopback only; any other
+// host gets default certificate verification. 5 s timeout per the plan.
+export function httpsOptionsFor(url: string): { rejectUnauthorized: boolean; timeout: number } {
+  return {
+    rejectUnauthorized: !["127.0.0.1", "localhost", "::1", "[::1]"].includes(
+      new URL(url).hostname,
+    ),
+    timeout: 5000,
+  };
+}
+
 // (Timeout behavior is exercised only through this default transport.)
 function defaultHttpsGet(url: string): Promise<TransportResponse> {
   return new Promise((resolve, reject) => {
-    const request = get(url, { rejectUnauthorized: false, timeout: 5000 }, (response) => {
+    const request = get(url, httpsOptionsFor(url), (response) => {
       let body = "";
       response.setEncoding("utf8");
       response.on("data", (chunk: string) => (body += chunk));
