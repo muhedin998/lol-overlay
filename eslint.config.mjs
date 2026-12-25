@@ -109,6 +109,40 @@ export default tseslint.config(
     },
   },
   {
+    files: ["packages/data-dragon/src/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^(?!\\.|node:|@lol/domain$|@lol/ports$).",
+              message:
+                "packages/data-dragon may import only node builtins, @lol/domain, @lol/ports, and relative paths.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["packages/data-dragon/test/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^(?!\\.|node:|vitest$|@lol/domain$|@lol/ports$).",
+              message:
+                "data-dragon tests may import only node builtins, vitest, @lol/domain, @lol/ports, and relative paths.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ["packages/ports/test/**/*.ts"],
     rules: {
       "no-restricted-imports": [

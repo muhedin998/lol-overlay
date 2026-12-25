@@ -51,7 +51,14 @@ importers:
 
   packages/app: {}
 
-  packages/data-dragon: {}
+  packages/data-dragon:
+    dependencies:
+      '@lol/domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@lol/ports':
+        specifier: workspace:*
+        version: link:../ports
 
   packages/domain: {}
 

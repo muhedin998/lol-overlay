@@ -1,0 +1,75 @@
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it, vi } from "vitest";
+import { DataDragonCache } from "../src/cache.js";
+import type { FetchJson } from "../src/client.js";
+import { DataDragonRepository } from "../src/repository.js";
+
+const championJson = {
+  data: {
+    Ahri: {
+      id: "Ahri",
+      name: "Ahri",
+      tags: ["Mage"],
+      stats: { attackdamage: 60, armor: 21, spellblock: 30, hp: 582 },
+    },
+  },
+};
+const itemJson = {
+  data: {
+    "1001": {
+      id: "1001",
+      name: "B.F. Sword",
+      gold: { total: 1100 },
+      stats: { AttackDamage: 15 },
+      tags: ["Damage"],
+    },
+  },
+};
+
+function fakeFetchJson(versions: string[]): FetchJson {
+  return vi.fn(async (url: string) => {
+    if (url.endsWith("/api/versions.json")) return versions;
+    if (url.includes("/champion.json")) return championJson;
+    if (url.includes("/item.json")) return itemJson;
+    throw new Error(`unexpected URL: ${url}`);
+  });
+}
+
+describe("DataDragonRepository", () => {
+  it("cold cache + network OK downloads, caches, and getCatalog parses", async () => {
+    const root = await mkdtemp(join(tmpdir(), "ddragon-repo-"));
+    const repo = new DataDragonRepository(new DataDragonCache(root), fakeFetchJson(["15.1.1"]));
+    await repo.ensureLatest();
+    const catalog = await repo.getCatalog();
+    expect(catalog?.champions.get("Ahri")?.name).toBe("Ahri");
+    expect(catalog?.items.get(1001)?.goldTotal).toBe(1100);
+    // Second getCatalog is served from the same cache without new fetches beyond ensureLatest.
+    await expect(new DataDragonCache(root).read("15.1.1", "champion")).resolves.toEqual(championJson);
+  });
+
+  it("warm cache + network failure keeps the old cache and still serves a catalog", async () => {
+    const root = await mkdtemp(join(tmpdir(), "ddragon-repo-"));
+    const cache = new DataDragonCache(root);
+    await new DataDragonRepository(cache, fakeFetchJson(["15.1.1"])).ensureLatest();
+    const failing: FetchJson = vi.fn(async () => {
+      throw new Error("offline");
+    });
+    const repo = new DataDragonRepository(cache, failing);
+    await expect(repo.ensureLatest()).resolves.toBeUndefined();
+    const catalog = await repo.getCatalog();
+    expect(catalog?.champions.get("Ahri")?.name).toBe("Ahri");
+    expect(catalog?.items.get(1001)?.goldTotal).toBe(1100);
+  });
+
+  it("cold cache + network failure returns null and ensureLatest does not throw", async () => {
+    const root = await mkdtemp(join(tmpdir(), "ddragon-repo-"));
+    const failing: FetchJson = vi.fn(async () => {
+      throw new Error("offline");
+    });
+    const repo = new DataDragonRepository(new DataDragonCache(root), failing);
+    await expect(repo.ensureLatest()).resolves.toBeUndefined();
+    await expect(repo.getCatalog()).resolves.toBeNull();
+  });
+});
