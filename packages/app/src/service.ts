@@ -44,7 +44,12 @@ export function createOverlayService(deps: OverlayServiceDeps): OverlayService {
   async function handleState(game: GameState): Promise<void> {
     validPolls += 1;
     if (catalog === null || validPolls % CATALOG_REFRESH_EVERY_POLLS === 0) {
-      catalog = await deps.gameData.getCatalog();
+      try {
+        catalog = await deps.gameData.getCatalog();
+      } catch {
+        // Keep the last successfully fetched catalog (or null) and publish
+        // with it rather than rejecting the fire-and-forget handler.
+      }
     }
     // The GameDataRepository port exposes no cached-version accessor,
     // so ddragonVersion stays null until the port grows one.
