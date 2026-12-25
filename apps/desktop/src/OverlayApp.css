@@ -1,0 +1,16 @@
+.overlay-root {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  font-family: system-ui, sans-serif;
+  color: #e8ecf3;
+  font-size: 12px;
+}
+
+.panel {
+  background: rgba(10, 12, 18, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 8px 10px;
+  pointer-events: none;
+}

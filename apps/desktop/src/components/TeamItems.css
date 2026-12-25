@@ -1,0 +1,20 @@
+.team-items {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.team-item-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.team-item-icons {
+  display: inline-flex;
+  gap: 4px;
+}

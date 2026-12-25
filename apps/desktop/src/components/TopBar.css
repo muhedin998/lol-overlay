@@ -1,0 +1,20 @@
+.top-bar {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  pointer-events: none;
+}
+
+.top-bar-time {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.top-bar-badge {
+  font-weight: 700;
+  color: #ffd54a;
+}

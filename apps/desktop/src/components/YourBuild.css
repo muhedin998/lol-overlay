@@ -1,0 +1,29 @@
+.your-build {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  pointer-events: none;
+}
+
+.your-build h2 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.your-build-next {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.your-build-path {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.your-build-path .owned {
+  opacity: 0.45;
+}

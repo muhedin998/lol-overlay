@@ -1,0 +1,14 @@
+.your-stats {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  pointer-events: none;
+}
+
+.your-stats .dead {
+  color: #ff6b6b;
+  font-weight: 700;
+}

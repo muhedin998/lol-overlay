@@ -1,0 +1,23 @@
+.augment-panel {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  pointer-events: none;
+}
+
+.augment-panel h2 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.augment-panel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.augment-score {
+  color: #ffd54a;
+}
