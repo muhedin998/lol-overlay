@@ -13,9 +13,10 @@ const catalog: Catalog = {
     [101, makeItem({ id: 101, name: "Damage 1", goldTotal: 1300, tags: ["Damage"] })],
     [102, makeItem({ id: 102, name: "Damage 2", goldTotal: 1700, tags: ["Damage"] })],
     [103, makeItem({ id: 103, name: "Damage 3", goldTotal: 2500, tags: ["Damage"] })],
-    [201, makeItem({ id: 201, name: "SpellBlock 1", goldTotal: 1100, tags: ["SpellBlock"] })],
-    [202, makeItem({ id: 202, name: "SpellBlock 2", goldTotal: 1600, tags: ["SpellBlock"] })],
-    [203, makeItem({ id: 203, name: "SpellBlock 3", goldTotal: 2400, tags: ["SpellBlock"] })],
+    [201, makeItem({ id: 201, name: "AbilityPower 1", goldTotal: 1100, tags: ["AbilityPower"] })],
+    [202, makeItem({ id: 202, name: "AbilityPower 2", goldTotal: 1600, tags: ["AbilityPower"] })],
+    [203, makeItem({ id: 203, name: "AbilityPower 3", goldTotal: 2400, tags: ["AbilityPower"] })],
+    [204, makeItem({ id: 204, name: "Magic Resist", goldTotal: 1200, tags: ["SpellBlock"] })],
     [301, makeItem({ id: 301, name: "Health 1", goldTotal: 900, tags: ["Health"] })],
     [302, makeItem({ id: 302, name: "Health 2", goldTotal: 1500, tags: ["Health"] })],
     [303, makeItem({ id: 303, name: "Health 3", goldTotal: 2200, tags: ["Health"] })],
@@ -29,6 +30,12 @@ function stateFor(enemy: "high" | "low") {
   const enemies = enemy === "high"
     ? [makePlayer({ championName: "Tanky", team: "red" }), makePlayer({ championName: "Tanky", team: "red" })]
     : [makePlayer({ championName: "Squishy", team: "red" }), makePlayer({ championName: "Squishy", team: "red" })];
+  return makeGameState({ gameTimeSec: 1200, localPlayer: local, players: [local, ...enemies] });
+}
+
+function stateForChampion(championName: string) {
+  const local = makePlayer({ championName, team: "blue" });
+  const enemies = [makePlayer({ championName: "Squishy", team: "red" }), makePlayer({ championName: "Squishy", team: "red" })];
   return makeGameState({ gameTimeSec: 1200, localPlayer: local, players: [local, ...enemies] });
 }
 
@@ -54,6 +61,19 @@ describe("computeBuildPath", () => {
     const sparse: Catalog = { champions: catalog.champions, items: new Map([[101, catalog.items.get(101)!]]) };
     expect(() => computeBuildPath(stateFor("low"), sparse)).not.toThrow();
     expect(computeBuildPath(stateFor("low"), sparse).map((item) => item.id)).toEqual([101]);
+  });
+
+  it("resolves AbilityPower-tagged items for an AP champion and never a SpellBlock-only item", () => {
+    const path = computeBuildPath(stateForChampion("Squishy"), catalog);
+    expect(path.map((item) => item.id)).toContain(201);
+    expect(path.map((item) => item.id)).not.toContain(204);
+    expect(path.filter((item) => !item.tags.includes("Boots")).every((item) => item.tags.includes("AbilityPower"))).toBe(true);
+  });
+
+  it("resolves Health-tagged items for a TANK champion", () => {
+    const path = computeBuildPath(stateForChampion("Tanky"), catalog);
+    expect(path.map((item) => item.id)).toContain(301);
+    expect(path.filter((item) => !item.tags.includes("Boots")).every((item) => item.tags.includes("Health"))).toBe(true);
   });
 
   it("puts boots in the first three slots before 600 seconds", () => {

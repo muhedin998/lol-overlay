@@ -7,7 +7,7 @@ const HIGH_ARMOR = 35;
 const HIGH_MAGIC_RESIST = 40;
 const EARLY_BOOTS_SEC = 600;
 
-const CORE_TAG: Record<DamageType, string> = { AD: "Damage", AP: "SpellBlock", TANK: "Health" };
+const CORE_TAG: Record<DamageType, string> = { AD: "Damage", AP: "AbilityPower", TANK: "Health" };
 const CORE_REASON: Record<DamageType, string> = {
   AD: "core_damage",
   AP: "core_ability_power",
