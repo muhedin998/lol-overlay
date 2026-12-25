@@ -40,6 +40,16 @@ describe("FileSettingsStore.load", () => {
     writeFileSync(path, JSON.stringify({ opacity: "high", panels: {} }));
     expect(new FileSettingsStore(path).load()).toEqual(DEFAULT_SETTINGS);
   });
+
+  it("merges a valid mode and falls back to defaults for an unknown mode", () => {
+    const path = tempPath();
+    writeFileSync(path, JSON.stringify({ mode: "mayhem" }));
+    expect(new FileSettingsStore(path).load().mode).toBe("mayhem");
+    writeFileSync(path, JSON.stringify({ mode: "cherry" }));
+    expect(new FileSettingsStore(path).load()).toEqual(DEFAULT_SETTINGS);
+    writeFileSync(path, JSON.stringify({ mode: 42 }));
+    expect(new FileSettingsStore(path).load()).toEqual(DEFAULT_SETTINGS);
+  });
 });
 
 describe("FileSettingsStore.save", () => {
@@ -91,6 +101,15 @@ describe("FileSettingsStore.save", () => {
     store.save({ hotkey: "F10" });
     expect(store.save({ hotkey: "" }).hotkey).toBe("F10");
     expect(store.save({ hotkey: 42 } as never).hotkey).toBe("F10");
+  });
+
+  it("persists a valid mode and resets an unknown mode to the default", () => {
+    const store = new FileSettingsStore(tempPath());
+    expect(store.save({ mode: "aram" }).mode).toBe("aram");
+    expect(store.load().mode).toBe("aram");
+    expect(store.save({ mode: "cherry" } as never).mode).toBe("auto");
+    expect(store.save({ mode: "mayhem" }).mode).toBe("mayhem");
+    expect(store.save({ opacity: 0.5 }).mode).toBe("mayhem");
   });
 
   it("creates missing parent directories", () => {

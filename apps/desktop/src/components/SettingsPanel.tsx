@@ -1,7 +1,14 @@
 import { useEffect, useState } from "react";
-import { DEFAULT_SETTINGS, type PanelId, type Settings } from "@lol/domain";
+import { DEFAULT_SETTINGS, type ModeOverride, type PanelId, type Settings } from "@lol/domain";
 
 const PANEL_IDS: PanelId[] = ["topBar", "teamItems", "yourBuild", "augments", "yourStats", "enemyThreats", "objectives"];
+
+const MODES: { value: ModeOverride; label: string }[] = [
+  { value: "auto", label: "Auto" },
+  { value: "summoners-rift", label: "Summoner's Rift" },
+  { value: "aram", label: "ARAM" },
+  { value: "mayhem", label: "Mayhem" },
+];
 
 const LABELS: Record<PanelId, string> = {
   topBar: "Top bar",
@@ -40,6 +47,11 @@ export function SettingsPanel(): React.JSX.Element | null {
     void window.overlay.updateSettings({ panels });
   };
 
+  const changeMode = (mode: ModeOverride): void => {
+    setSettings({ ...settings, mode });
+    void window.overlay.updateSettings({ mode });
+  };
+
   const changeOpacity = (opacity: number): void => {
     setSettings({ ...settings, opacity });
     void window.overlay.updateSettings({ opacity });
@@ -70,6 +82,20 @@ export function SettingsPanel(): React.JSX.Element | null {
           onChange={(event) => changeOpacity(Number(event.target.value))}
         />
         {settings.opacity.toFixed(2)}
+      </label>
+      <label>
+        Mode
+        <select
+          data-testid="mode"
+          value={settings.mode}
+          onChange={(event) => changeMode(event.target.value as ModeOverride)}
+        >
+          {MODES.map((mode) => (
+            <option key={mode.value} value={mode.value}>
+              {mode.label}
+            </option>
+          ))}
+        </select>
       </label>
       <div>
         <span>Hotkey: </span>

@@ -1,23 +1,40 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { AugmentDef, Catalog, Settings } from "@lol/domain";
 import { DEFAULT_SETTINGS } from "@lol/domain";
 import type { GameDataRepository, LiveDataSource, SettingsStore, StatePublisher } from "@lol/ports";
 import { createOverlayService } from "../src/service.js";
 
-export const VALID_PAYLOAD = {
-  gameData: { gameTime: 123.4, gameMode: "CLASSIC", queueId: 420 },
-  playerList: [{ championName: "Ahri", summonerName: "Muhed", team: "ORDER" }],
-};
+const FIXTURE_DIR = join(process.cwd(), "fixtures");
+const load = (name: string): unknown => JSON.parse(readFileSync(join(FIXTURE_DIR, name), "utf8"));
+
+export const PLAYERLIST_FIXTURE = load("playerlist.json");
+export const ACTIVEPLAYER_FIXTURE = load("activeplayer.json");
+export const EVENTDATA_FIXTURE = load("eventdata.json");
 
 export const CATALOG: Catalog = { champions: new Map(), items: new Map() };
 
+export interface FakeLiveDataSourceBehavior {
+  playerlist?: () => Promise<unknown>;
+  activeplayer?: () => Promise<unknown>;
+  eventdata?: () => Promise<unknown>;
+}
+
 export class FakeLiveDataSource implements LiveDataSource {
   fetchCount = 0;
-  constructor(private results: Array<() => Promise<unknown>>) {}
+  constructor(private readonly behavior: FakeLiveDataSourceBehavior = {}) {}
 
-  fetchAllGame(): Promise<unknown> {
+  fetchPlayerlist(): Promise<unknown> {
     this.fetchCount += 1;
-    const next = this.results.shift() ?? (() => Promise.resolve(VALID_PAYLOAD));
-    return next();
+    return this.behavior.playerlist?.() ?? Promise.resolve(PLAYERLIST_FIXTURE);
+  }
+
+  fetchActiveplayer(): Promise<unknown> {
+    return this.behavior.activeplayer?.() ?? Promise.resolve(ACTIVEPLAYER_FIXTURE);
+  }
+
+  fetchEventdata(): Promise<unknown> {
+    return this.behavior.eventdata?.() ?? Promise.resolve(EVENTDATA_FIXTURE);
   }
 }
 
@@ -76,7 +93,7 @@ export async function flushMicrotasks(): Promise<void> {
   for (let i = 0; i < 10; i += 1) await Promise.resolve();
 }
 
-export function makeService(source = new FakeLiveDataSource([() => Promise.resolve(VALID_PAYLOAD)])) {
+export function makeService(source = new FakeLiveDataSource()) {
   const gameData = new FakeGameDataRepository();
   const settingsStore = new FakeSettingsStore();
   const publisher = new FakePublisher();

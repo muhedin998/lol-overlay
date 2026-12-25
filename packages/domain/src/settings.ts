@@ -7,11 +7,14 @@ export type PanelId =
   | "enemyThreats"
   | "objectives";
 
+export type ModeOverride = "auto" | "summoners-rift" | "aram" | "mayhem";
+
 export interface Settings {
   panels: Record<PanelId, boolean>;
   opacity: number;
   hotkey: string;
   pollIntervalMs: number;
+  mode: ModeOverride;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -27,4 +30,5 @@ export const DEFAULT_SETTINGS: Settings = {
   opacity: 0.9,
   hotkey: "F9",
   pollIntervalMs: 1000,
+  mode: "auto",
 };

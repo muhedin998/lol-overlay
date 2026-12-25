@@ -1,7 +1,12 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { type PanelId, type Settings, DEFAULT_SETTINGS } from "@lol/domain";
+import { type ModeOverride, type PanelId, type Settings, DEFAULT_SETTINGS } from "@lol/domain";
 import type { SettingsStore } from "@lol/ports";
+
+const MODES: ModeOverride[] = ["auto", "summoners-rift", "aram", "mayhem"];
+
+const isMode = (value: unknown): value is ModeOverride =>
+  typeof value === "string" && (MODES as string[]).includes(value);
 
 const PANEL_IDS: PanelId[] = [
   "topBar",
@@ -23,6 +28,7 @@ function isSettingsLike(value: unknown): value is Settings {
   if ("opacity" in candidate && typeof candidate.opacity !== "number") return false;
   if ("hotkey" in candidate && typeof candidate.hotkey !== "string") return false;
   if ("pollIntervalMs" in candidate && typeof candidate.pollIntervalMs !== "number") return false;
+  if ("mode" in candidate && !isMode(candidate.mode)) return false;
   if (!("panels" in candidate)) return true;
   const panels = candidate.panels;
   if (typeof panels !== "object" || panels === null) return false;
@@ -74,6 +80,7 @@ export class FileSettingsStore implements SettingsStore {
         typeof raw.pollIntervalMs === "number" && Number.isFinite(raw.pollIntervalMs) && raw.pollIntervalMs > 0
           ? raw.pollIntervalMs
           : DEFAULT_SETTINGS.pollIntervalMs,
+      mode: "mode" in raw ? (isMode(raw.mode) ? raw.mode : DEFAULT_SETTINGS.mode) : current.mode,
       panels,
     };
     mkdirSync(dirname(this.filePath), { recursive: true });

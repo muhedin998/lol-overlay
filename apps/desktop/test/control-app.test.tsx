@@ -71,6 +71,25 @@ describe("ControlApp", () => {
     expect(updateSettings).toHaveBeenCalledWith({ panels: { ...DEFAULT_SETTINGS.panels, augments: false } });
   });
 
+  it("mode select defaults to auto and changing it calls updateSettings immediately", async () => {
+    await renderControlApp();
+    const select = container.querySelector<HTMLSelectElement>('select[data-testid="mode"]');
+    expect(select?.value).toBe("auto");
+    expect([...(select?.options ?? [])].map((option) => option.value)).toEqual([
+      "auto",
+      "summoners-rift",
+      "aram",
+      "mayhem",
+    ]);
+    await act(async () => {
+      if (!select) return;
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, "value")?.set;
+      setter?.call(select, "mayhem");
+      select.dispatchEvent(new window.Event("change", { bubbles: true }));
+    });
+    expect(updateSettings).toHaveBeenCalledWith({ mode: "mayhem" });
+  });
+
   it("opacity slider change calls updateSettings with the new opacity", async () => {
     await renderControlApp();
     const slider = container.querySelector<HTMLInputElement>('input[data-testid="opacity"]');

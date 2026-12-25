@@ -32,6 +32,21 @@ export function createOverlayService(deps: OverlayServiceDeps): OverlayService {
   let ddragonVersion: string | null = null;
   let validPolls = 0;
 
+  // The live-client API reports no game mode, so derive it from the
+  // manual mode override in settings.
+  const resolveMode = (): { isMayhem: boolean; gameMode: string } => {
+    switch (settings.mode) {
+      case "mayhem":
+        return { isMayhem: true, gameMode: "ARAM" };
+      case "aram":
+        return { isMayhem: false, gameMode: "ARAM" };
+      case "summoners-rift":
+        return { isMayhem: false, gameMode: "CLASSIC" };
+      default:
+        return { isMayhem: false, gameMode: "UNKNOWN" };
+    }
+  };
+
   const poller = createPoller(deps.liveDataSource, settings.pollIntervalMs, {
     onState: (game: GameState) => {
       void handleState(game);
@@ -40,7 +55,7 @@ export function createOverlayService(deps: OverlayServiceDeps): OverlayService {
       lastState = null;
       deps.publisher.publish({ type: "no-game" });
     },
-  });
+  }, resolveMode);
 
   async function handleState(game: GameState): Promise<void> {
     validPolls += 1;

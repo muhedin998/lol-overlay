@@ -16,5 +16,6 @@ describe("DEFAULT_SETTINGS", () => {
     expect(DEFAULT_SETTINGS.opacity).toBe(0.9);
     expect(DEFAULT_SETTINGS.hotkey).toBe("F9");
     expect(DEFAULT_SETTINGS.pollIntervalMs).toBe(1000);
+    expect(DEFAULT_SETTINGS.mode).toBe("auto");
   });
 });
