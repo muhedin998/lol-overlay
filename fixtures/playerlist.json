@@ -1,0 +1,572 @@
+[
+	{
+		"championName": "Riven",
+		"isBot": false,
+		"isDead": false,
+		"items": [
+			{
+				"canUse": false,
+				"consumable": false,
+				"count": 1,
+				"displayName": "Doran's Blade",
+				"itemID": 1055,
+				"price": 450,
+				"rawDescription": "GeneratedTip_Item_1055_Description",
+				"rawDisplayName": "Item_1055_Name",
+				"slot": 0
+			},
+			{
+				"canUse": true,
+				"consumable": false,
+				"count": 1,
+				"displayName": "Stealth Ward",
+				"itemID": 3340,
+				"price": 0,
+				"rawDescription": "GeneratedTip_Item_3340_Description",
+				"rawDisplayName": "Item_3340_Name",
+				"slot": 6
+			}
+		],
+		"level": 4,
+		"position": "TOP",
+		"rawChampionName": "game_character_displayname_Riven",
+		"rawSkinName": "game_character_skin_displayname_Riven_5",
+		"respawnTimer": 0.0,
+		"riotId": "EvoLuci4n#EUNE",
+		"riotIdGameName": "EvoLuci4n",
+		"riotIdTagLine": "EUNE",
+		"runes": {
+			"keystone": {
+				"displayName": "Conqueror",
+				"id": 8010,
+				"rawDescription": "perk_tooltip_Conqueror",
+				"rawDisplayName": "perk_displayname_Conqueror"
+			},
+			"primaryRuneTree": {
+				"displayName": "Precision",
+				"id": 8000,
+				"rawDescription": "perkstyle_tooltip_7201",
+				"rawDisplayName": "perkstyle_displayname_7201"
+			},
+			"secondaryRuneTree": {
+				"displayName": "Inspiration",
+				"id": 8300,
+				"rawDescription": "perkstyle_tooltip_7203",
+				"rawDisplayName": "perkstyle_displayname_7203"
+			}
+		},
+		"scores": {
+			"assists": 0,
+			"creepScore": 10,
+			"deaths": 0,
+			"kills": 1,
+			"wardScore": 0.0
+		},
+		"skinID": 5,
+		"skinName": "Dragonblade Riven",
+		"summonerName": "EvoLuci4n#EUNE",
+		"summonerSpells": {
+			"summonerSpellOne": {
+				"displayName": "Ignite",
+				"rawDescription": "GeneratedTip_SummonerSpell_SummonerDot_Description",
+				"rawDisplayName": "GeneratedTip_SummonerSpell_SummonerDot_DisplayName"
+			},
+			"summonerSpellTwo": {
+				"displayName": "Flash",
+				"rawDescription": "GeneratedTip_SummonerSpell_SummonerFlash_Description",
+				"rawDisplayName": "GeneratedTip_SummonerSpell_SummonerFlash_DisplayName"
+			}
+		},
+		"team": "ORDER"
+	},
+	{
+		"championName": "Shen",
+		"isBot": true,
+		"isDead": false,
+		"items": [
+			{
+				"canUse": false,
+				"consumable": false,
+				"count": 1,
+				"displayName": "Scorchclaw Pup",
+				"itemID": 1101,
+				"price": 450,
+				"rawDescription": "GeneratedTip_Item_1101_Description",
+				"rawDisplayName": "Item_1101_Name",
+				"slot": 0
+			},
+			{
+				"canUse": true,
+				"consumable": false,
+				"count": 1,
+				"displayName": "Stealth Ward",
+				"itemID": 3340,
+				"price": 0,
+				"rawDescription": "GeneratedTip_Item_3340_Description",
+				"rawDisplayName": "Item_3340_Name",
+				"slot": 6
+			}
+		],
+		"level": 3,
+		"position": "JUNGLE",
+		"rawChampionName": "game_character_displayname_Shen",
+		"rawSkinName": "game_character_displayname_Shen",
+		"respawnTimer": 0.0,
+		"riotId": "Shen#BOT",
+		"riotIdGameName": "Shen",
+		"riotIdTagLine": "BOT",
+		"runes": {
+			"keystone": {
+				"displayName": "Grasp of the Undying",
+				"id": 8437,
+				"rawDescription": "perk_tooltip_GraspOfTheUndying",
+				"rawDisplayName": "perk_displayname_GraspOfTheUndying"
+			},
+			"primaryRuneTree": {
+				"displayName": "Resolve",
+				"id": 8400,
+				"rawDescription": "perkstyle_tooltip_7204",
+				"rawDisplayName": "perkstyle_displayname_7204"
+			},
+			"secondaryRuneTree": {
+				"displayName": "Sorcery",
+				"id": 8200,
+				"rawDescription": "perkstyle_tooltip_7202",
+				"rawDisplayName": "perkstyle_displayname_7202"
+			}
+		},
+		"scores": {
+			"assists": 0,
+			"creepScore": 20,
+			"deaths": 0,
+			"kills": 0,
+			"wardScore": 0.0
+		},
+		"skinID": 0,
+		"skinName": "Shen",
+		"summonerName": "Shen Bot",
+		"summonerSpells": {
+			"summonerSpellOne": {
+				"displayName": "Flash",
+				"rawDescription": "GeneratedTip_SummonerSpell_SummonerFlash_Description",
+				"rawDisplayName": "GeneratedTip_SummonerSpell_SummonerFlash_DisplayName"
+			},
+			"summonerSpellTwo": {
+				"displayName": "Smite",
+				"rawDescription": "GeneratedTip_SummonerSpell_SummonerSmite_Description",
+				"rawDisplayName": "GeneratedTip_SummonerSpell_SummonerSmite_DisplayName"
+			}
+		},
+		"team": "ORDER"
+	},
+	{
+		"championName": "Lulu",
+		"isBot": true,
+		"isDead": false,
+		"items": [
+			{
+				"canUse": false,
+				"consumable": false,
+				"count": 1,
+				"displayName": "World Atlas",
+				"itemID": 3865,
+				"price": 400,
+				"rawDescription": "GeneratedTip_Item_3865_Description",
+				"rawDisplayName": "Item_3865_Name",
+				"slot": 0
+			},
+			{
+				"canUse": true,
+				"consumable": true,
+				"count": 1,
+				"displayName": "Health Potion",
+				"itemID": 2003,
+				"price": 50,
+				"rawDescription": "GeneratedTip_Item_2003_Description",
+				"rawDisplayName": "Item_2003_Name",
+				"slot": 1
+			},
+			{
+				"canUse": true,
+				"consumable": false,
+				"count": 1,
+				"displayName": "Stealth Ward",
+				"itemID": 3340,
+				"price": 0,
+				"rawDescription": "GeneratedTip_Item_3340_Description",
+				"rawDisplayName": "Item_3340_Name",
+				"slot": 6
+			}
+		],
+		"level": 3,
+		"position": "UTILITY",
+		"rawChampionName": "game_character_displayname_Lulu",
+		"rawSkinName": "game_character_displayname_Lulu",
+		"respawnTimer": 0.0,
+		"riotId": "Lulu#BOT",
+		"riotIdGameName": "Lulu",
+		"riotIdTagLine": "BOT",
+		"runes": {
+			"keystone": {
+				"displayName": "Arcane Comet",
+				"id": 8229,
+				"rawDescription": "perk_tooltip_ArcaneComet",
+				"rawDisplayName": "perk_displayname_ArcaneComet"
+			},
+			"primaryRuneTree": {
+				"displayName": "Sorcery",
+				"id": 8200,
+				"rawDescription": "perkstyle_tooltip_7202",
+				"rawDisplayName": "perkstyle_displayname_7202"
+			},
+			"secondaryRuneTree": {
+				"displayName": "Domination",
+				"id": 8100,
+				"rawDescription": "perkstyle_tooltip_7200",
+				"rawDisplayName": "perkstyle_displayname_7200"
+			}
+		},
+		"scores": {
+			"assists": 0,
+			"creepScore": 0,
+			"deaths": 0,
+			"kills": 0,
+			"wardScore": 0.0
+		},
+		"skinID": 0,
+		"skinName": "Lulu",
+		"summonerName": "Lulu Bot",
+		"summonerSpells": {
+			"summonerSpellOne": {
+				"displayName": "Flash",
+				"rawDescription": "GeneratedTip_SummonerSpell_SummonerFlash_Description",
+				"rawDisplayName": "GeneratedTip_SummonerSpell_SummonerFlash_DisplayName"
+			},
+			"summonerSpellTwo": {
+				"displayName": "Heal",
+				"rawDescription": "GeneratedTip_SummonerSpell_SummonerHeal_Description",
+				"rawDisplayName": "GeneratedTip_SummonerSpell_SummonerHeal_DisplayName"
+			}
+		},
+		"team": "CHAOS"
+	},
+	{
+		"championName": "Warwick",
+		"isBot": true,
+		"isDead": false,
+		"items": [],
+		"level": 1,
+		"position": "JUNGLE",
+		"rawChampionName": "game_character_displayname_Warwick",
+		"rawSkinName": "game_character_displayname_Warwick",
+		"respawnTimer": 0.0,
+		"riotId": "Warwick#BOT",
+		"riotIdGameName": "Warwick",
+		"riotIdTagLine": "BOT",
+		"runes": {
+			"keystone": {
+				"displayName": "Press the Attack",
+				"id": 8005,
+				"rawDescription": "perk_tooltip_PressTheAttack",
+				"rawDisplayName": "perk_displayname_PressTheAttack"
+			},
+			"primaryRuneTree": {
+				"displayName": "Precision",
+				"id": 8000,
+				"rawDescription": "perkstyle_tooltip_7201",
+				"rawDisplayName": "perkstyle_displayname_7201"
+			},
+			"secondaryRuneTree": {
+				"displayName": "Sorcery",
+				"id": 8200,
+				"rawDescription": "perkstyle_tooltip_7202",
+				"rawDisplayName": "perkstyle_displayname_7202"
+			}
+		},
+		"scores": {
+			"assists": 0,
+			"creepScore": 0,
+			"deaths": 0,
+			"kills": 0,
+			"wardScore": 0.0
+		},
+		"skinID": 0,
+		"skinName": "Warwick",
+		"summonerName": "Warwick Bot",
+		"summonerSpells": {
+			"summonerSpellOne": {
+				"displayName": "Flash",
+				"rawDescription": "GeneratedTip_SummonerSpell_SummonerFlash_Description",
+				"rawDisplayName": "GeneratedTip_SummonerSpell_SummonerFlash_DisplayName"
+			},
+			"summonerSpellTwo": {
+				"displayName": "Smite",
+				"rawDescription": "GeneratedTip_SummonerSpell_SummonerSmite_Description",
+				"rawDisplayName": "GeneratedTip_SummonerSpell_SummonerSmite_DisplayName"
+			}
+		},
+		"team": "CHAOS"
+	},
+	{
+		"championName": "Miss Fortune",
+		"isBot": true,
+		"isDead": false,
+		"items": [
+			{
+				"canUse": false,
+				"consumable": false,
+				"count": 1,
+				"displayName": "Doran's Blade",
+				"itemID": 1055,
+				"price": 450,
+				"rawDescription": "GeneratedTip_Item_1055_Description",
+				"rawDisplayName": "Item_1055_Name",
+				"slot": 0
+			},
+			{
+				"canUse": true,
+				"consumable": true,
+				"count": 1,
+				"displayName": "Health Potion",
+				"itemID": 2003,
+				"price": 50,
+				"rawDescription": "GeneratedTip_Item_2003_Description",
+				"rawDisplayName": "Item_2003_Name",
+				"slot": 1
+			},
+			{
+				"canUse": true,
+				"consumable": false,
+				"count": 1,
+				"displayName": "Stealth Ward",
+				"itemID": 3340,
+				"price": 0,
+				"rawDescription": "GeneratedTip_Item_3340_Description",
+				"rawDisplayName": "Item_3340_Name",
+				"slot": 6
+			}
+		],
+		"level": 3,
+		"position": "BOTTOM",
+		"rawChampionName": "game_character_displayname_MissFortune",
+		"rawSkinName": "game_character_displayname_MissFortune",
+		"respawnTimer": 0.0,
+		"riotId": "MissFortune#BOT",
+		"riotIdGameName": "MissFortune",
+		"riotIdTagLine": "BOT",
+		"runes": {
+			"keystone": {
+				"displayName": "Press the Attack",
+				"id": 8005,
+				"rawDescription": "perk_tooltip_PressTheAttack",
+				"rawDisplayName": "perk_displayname_PressTheAttack"
+			},
+			"primaryRuneTree": {
+				"displayName": "Precision",
+				"id": 8000,
+				"rawDescription": "perkstyle_tooltip_7201",
+				"rawDisplayName": "perkstyle_displayname_7201"
+			},
+			"secondaryRuneTree": {
+				"displayName": "Sorcery",
+				"id": 8200,
+				"rawDescription": "perkstyle_tooltip_7202",
+				"rawDisplayName": "perkstyle_displayname_7202"
+			}
+		},
+		"scores": {
+			"assists": 0,
+			"creepScore": 20,
+			"deaths": 0,
+			"kills": 0,
+			"wardScore": 0.0
+		},
+		"skinID": 0,
+		"skinName": "Miss Fortune",
+		"summonerName": "Miss Fortune Bot",
+		"summonerSpells": {
+			"summonerSpellOne": {
+				"displayName": "Barrier",
+				"rawDescription": "GeneratedTip_SummonerSpell_SummonerBarrier_Description",
+				"rawDisplayName": "GeneratedTip_SummonerSpell_SummonerBarrier_DisplayName"
+			},
+			"summonerSpellTwo": {
+				"displayName": "Flash",
+				"rawDescription": "GeneratedTip_SummonerSpell_SummonerFlash_Description",
+				"rawDisplayName": "GeneratedTip_SummonerSpell_SummonerFlash_DisplayName"
+			}
+		},
+		"team": "CHAOS"
+	},
+	{
+		"championName": "Brand",
+		"isBot": true,
+		"isDead": false,
+		"items": [
+			{
+				"canUse": false,
+				"consumable": false,
+				"count": 1,
+				"displayName": "Tear of the Goddess",
+				"itemID": 3070,
+				"price": 400,
+				"rawDescription": "GeneratedTip_Item_3070_Description",
+				"rawDisplayName": "Item_3070_Name",
+				"slot": 0
+			},
+			{
+				"canUse": true,
+				"consumable": false,
+				"count": 1,
+				"displayName": "Stealth Ward",
+				"itemID": 3340,
+				"price": 0,
+				"rawDescription": "GeneratedTip_Item_3340_Description",
+				"rawDisplayName": "Item_3340_Name",
+				"slot": 6
+			}
+		],
+		"level": 3,
+		"position": "MIDDLE",
+		"rawChampionName": "game_character_displayname_Brand",
+		"rawSkinName": "game_character_displayname_Brand",
+		"respawnTimer": 0.0,
+		"riotId": "Brand#BOT",
+		"riotIdGameName": "Brand",
+		"riotIdTagLine": "BOT",
+		"runes": {
+			"keystone": {
+				"displayName": "Arcane Comet",
+				"id": 8229,
+				"rawDescription": "perk_tooltip_ArcaneComet",
+				"rawDisplayName": "perk_displayname_ArcaneComet"
+			},
+			"primaryRuneTree": {
+				"displayName": "Sorcery",
+				"id": 8200,
+				"rawDescription": "perkstyle_tooltip_7202",
+				"rawDisplayName": "perkstyle_displayname_7202"
+			},
+			"secondaryRuneTree": {
+				"displayName": "Domination",
+				"id": 8100,
+				"rawDescription": "perkstyle_tooltip_7200",
+				"rawDisplayName": "perkstyle_displayname_7200"
+			}
+		},
+		"scores": {
+			"assists": 0,
+			"creepScore": 0,
+			"deaths": 1,
+			"kills": 0,
+			"wardScore": 0.0
+		},
+		"skinID": 0,
+		"skinName": "Brand",
+		"summonerName": "Brand Bot",
+		"summonerSpells": {
+			"summonerSpellOne": {
+				"displayName": "Flash",
+				"rawDescription": "GeneratedTip_SummonerSpell_SummonerFlash_Description",
+				"rawDisplayName": "GeneratedTip_SummonerSpell_SummonerFlash_DisplayName"
+			},
+			"summonerSpellTwo": {
+				"displayName": "Teleport",
+				"rawDescription": "GeneratedTip_SummonerSpell_SummonerTeleport_Description",
+				"rawDisplayName": "GeneratedTip_SummonerSpell_SummonerTeleport_DisplayName"
+			}
+		},
+		"team": "CHAOS"
+	},
+	{
+		"championName": "Garen",
+		"isBot": true,
+		"isDead": false,
+		"items": [
+			{
+				"canUse": false,
+				"consumable": false,
+				"count": 1,
+				"displayName": "Doran's Helm",
+				"itemID": 1120,
+				"price": 450,
+				"rawDescription": "GeneratedTip_Item_1120_Description",
+				"rawDisplayName": "Item_1120_Name",
+				"slot": 0
+			},
+			{
+				"canUse": true,
+				"consumable": true,
+				"count": 1,
+				"displayName": "Health Potion",
+				"itemID": 2003,
+				"price": 50,
+				"rawDescription": "GeneratedTip_Item_2003_Description",
+				"rawDisplayName": "Item_2003_Name",
+				"slot": 1
+			},
+			{
+				"canUse": true,
+				"consumable": false,
+				"count": 1,
+				"displayName": "Stealth Ward",
+				"itemID": 3340,
+				"price": 0,
+				"rawDescription": "GeneratedTip_Item_3340_Description",
+				"rawDisplayName": "Item_3340_Name",
+				"slot": 6
+			}
+		],
+		"level": 4,
+		"position": "TOP",
+		"rawChampionName": "game_character_displayname_Garen",
+		"rawSkinName": "game_character_displayname_Garen",
+		"respawnTimer": 0.0,
+		"riotId": "Garen#BOT",
+		"riotIdGameName": "Garen",
+		"riotIdTagLine": "BOT",
+		"runes": {
+			"keystone": {
+				"displayName": "Grasp of the Undying",
+				"id": 8437,
+				"rawDescription": "perk_tooltip_GraspOfTheUndying",
+				"rawDisplayName": "perk_displayname_GraspOfTheUndying"
+			},
+			"primaryRuneTree": {
+				"displayName": "Resolve",
+				"id": 8400,
+				"rawDescription": "perkstyle_tooltip_7204",
+				"rawDisplayName": "perkstyle_displayname_7204"
+			},
+			"secondaryRuneTree": {
+				"displayName": "Sorcery",
+				"id": 8200,
+				"rawDescription": "perkstyle_tooltip_7202",
+				"rawDisplayName": "perkstyle_displayname_7202"
+			}
+		},
+		"scores": {
+			"assists": 0,
+			"creepScore": 20,
+			"deaths": 0,
+			"kills": 0,
+			"wardScore": 0.0
+		},
+		"skinID": 0,
+		"skinName": "Garen",
+		"summonerName": "Garen Bot",
+		"summonerSpells": {
+			"summonerSpellOne": {
+				"displayName": "Flash",
+				"rawDescription": "GeneratedTip_SummonerSpell_SummonerFlash_Description",
+				"rawDisplayName": "GeneratedTip_SummonerSpell_SummonerFlash_DisplayName"
+			},
+			"summonerSpellTwo": {
+				"displayName": "Ignite",
+				"rawDescription": "GeneratedTip_SummonerSpell_SummonerDot_Description",
+				"rawDisplayName": "GeneratedTip_SummonerSpell_SummonerDot_DisplayName"
+			}
+		},
+		"team": "CHAOS"
+	}
+]

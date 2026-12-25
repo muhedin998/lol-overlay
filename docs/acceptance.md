@@ -47,24 +47,18 @@ pnpm --filter @lol/desktop dist:win
 - [ ] Mayhem (ARAM) game shows the augment panel.
 - [ ] Summoner's Rift game does NOT show the augment panel.
 
-## Real-fixture re-capture (replaces Task 3 synthetic fixtures)
+## Real-fixture verification (done)
 
-The current `fixtures/sr-allgame.json` and `fixtures/mayhem-allgame.json`
-are hand-authored synthetic fixtures (see `docs/probe-findings.md`,
-status UNVERIFIED). Before trusting them, capture real ones:
+`fixtures/playerlist.json`, `fixtures/activeplayer.json`, and
+`fixtures/eventdata.json` are real captures from a running game (see
+`docs/probe-findings.md`). The synthetic `sr-allgame.json` /
+`mayhem-allgame.json` fixtures were deleted: `allgame` returns 404 on
+current patches, and the API exposes no `gameTime`, `gameMode`, enemy gold,
+or spell cooldowns. Mayhem detection is manual-override only.
+
+To re-capture with a game running:
 
 ```bash
-# Game running (once in SR, once in Mayhem):
-node scripts/probe-live-data.mjs fixtures/sr
-node scripts/probe-live-data.mjs fixtures/mayhem
-# Copy the .allgame.json captures over fixtures/sr-allgame.json and
-# fixtures/mayhem-allgame.json (PowerShell, on Windows):
-Copy-Item fixtures\sr.allgame.json fixtures\sr-allgame.json
-Copy-Item fixtures\mayhem.allgame.json fixtures\mayhem-allgame.json
+node scripts/probe-live-data.mjs fixtures/real
 pnpm test
 ```
-
-Then work through the re-verify checklist in `docs/probe-findings.md`
-(gameMode/queueId values, team encoding, localPlayer shape, item/score/
-spell fields, event shape, any `augment` key in a Mayhem capture) and
-flip that document's status to verified.

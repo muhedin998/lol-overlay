@@ -1,101 +1,88 @@
 # Live-data probe findings
 
-**Status: UNVERIFIED — synthetic fixtures only.** No game was running at build
-time, so no real capture exists yet. `fixtures/sr-allgame.json` and
-`fixtures/mayhem-allgame.json` are hand-authored against the known
-`liveclientdata` shape. Tasks 4–5 proceed against these; both fixtures and
-this document must be re-verified against real captures before Task 12.
+**Status: VERIFIED against a real live capture (patch Dec 2026).**
+`fixtures/playerlist.json`, `fixtures/activeplayer.json`, and
+`fixtures/eventdata.json` are real captures from a running game (Summoner's
+Rift / custom, 7 players: 2 ORDER, 5 CHAOS). The synthetic
+`fixtures/sr-allgame.json` / `fixtures/mayhem-allgame.json` have been deleted.
+Mayhem detection is **not** verified from a capture — there is no mode signal
+in the API at all, so Mayhem is only selectable via the manual mode override
+in settings.
 
-## Probe run (no game running)
+## Endpoints (verified)
 
-Command: `node scripts/probe-live-data.mjs fixtures/probe-test`
+`GET https://127.0.0.1:2999/liveclientdata/allgame` → **404** (gone).
+Use these three instead:
 
-Observed (exit code 1, no files written):
+- `playerlist` → `fixtures/playerlist.json` (array of players)
+- `activeplayer` → `fixtures/activeplayer.json` (the local player)
+- `eventdata` → `fixtures/eventdata.json` (`{ Events: [...] }`)
 
-```
-Error: connection refused by https://127.0.0.1:2999/liveclientdata/allgame — no game running.
-```
-
-The probe's success path (write + key summary) was separately verified against
-a throwaway local HTTPS server on port 2999 serving stub JSON; that stub is not
-a game capture and is not committed.
-
-## Endpoints hit by the probe
-
-- `https://127.0.0.1:2999/liveclientdata/allgame` → `<base>.allgame.json`
-- `https://127.0.0.1:2999/liveclientdata/playerlist` → `<base>.playerlist.json`
-- `https://127.0.0.1:2999/liveclientdata/activeplayer` → `<base>.activeplayer.json`
-
-Self-signed certificate: `rejectUnauthorized: false`. All three are fetched in
-order in case `allgame` omits fields. Capture commands (game running):
+Self-signed certificate: `rejectUnauthorized: false` on loopback only.
+Capture (game running):
 
 ```bash
-node scripts/probe-live-data.mjs fixtures/sr
-node scripts/probe-live-data.mjs fixtures/mayhem
-# then copy the .allgame.json captures over fixtures/sr-allgame.json / fixtures/mayhem-allgame.json
+node scripts/probe-live-data.mjs fixtures/real
 ```
 
-## Field paths the normalizer must use (synthetic, to re-verify)
+## What the real API does NOT expose
+
+- No `gameTime` anywhere. The poller anchors the clock on the max
+  `EventTime` seen and extrapolates with wall time.
+- No `gameMode` / `queueId` / map info anywhere. Mode comes from the manual
+  override (`settings.mode`): `auto` → `UNKNOWN`, `summoners-rift` →
+  `CLASSIC`, `aram`/`mayhem` → `ARAM` (`isMayhem` only for `mayhem`).
+- No enemy gold: `scores` has no `totalGold`. Only the local player has a
+  gold figure, `activeplayer.currentGold`. Team gold diff is an estimate
+  (item prices + CS/kill/assist values — see `team-diffs.ts`).
+- No summoner-spell cooldowns anywhere. `summonerSpells` is an object of
+  `{ summonerSpellOne, summonerSpellTwo }`, each with only `displayName`
+  (plus raw keys). Cooldowns are always reported as 0.
+
+## Field paths (verified)
 
 | Concept | Path | Notes |
 | --- | --- | --- |
-| Game time (seconds, float) | `gameData.gameTime` | |
-| Game mode | `gameData.gameMode` | `"CLASSIC"` (SR), `"ARAM"` (Mayhem) — see below |
-| Queue ID | `gameData.queueId` | `420` (SR ranked), `1800` (Mayhem) — see below |
-| Map | `gameData.mapName`, `gameData.mapNumber` | SR: `"Summoner's Rift"`, 11; Mayhem: `"Howling Abyss"`, 12 |
-| Local player (object) | `localPlayer` | Identify the local player in `playerList` by matching `summonerName` against `localPlayer.summonerName`. The separate `activeplayer` endpoint is captured by the probe in case `allgame.localPlayer` differs or is absent. |
-| Player list | `playerList[]` | 10 entries, 5 per team |
-| Champion / summoner | `playerList[].championName`, `playerList[].summonerName` | |
-| Team | `playerList[].team` | `"ORDER"` → blue, `"CHAOS"` → red (confirm against a real capture; numeric teams would need a different mapping) |
-| Level / death state | `playerList[].level`, `playerList[].isDead` | |
-| Items | `playerList[].items[]` | `itemID` → `itemId`, plus `displayName`, `price`, `count`, `canUse`. Empty array when no items. |
-| Scores | `playerList[].scores` | `kills`, `deaths`, `assists`, `creepScore`, `totalGold` |
-| Summoner spells | `playerList[].summonerSpells[]` | `name`, `itemID`, `displayName`; `cooldownExpires` is epoch milliseconds — convert to remaining seconds, clamped at 0 |
-| Events | `events.EventList[]` | `EventName`, `EventTime` (seconds); extra keys (`KillerName`, `VictimName`, `LaneType`, `TowerType`, `DragonType`, `Stolen`, …) are ignored by the normalizer |
+| Player list | `playerlist[]` | 7 entries in the capture (custom game) |
+| Champion / summoner | `playerlist[].championName`, `playerlist[].summonerName` | `summonerName` includes the riot tag, e.g. `"EvoLuci4n#EUNE"` |
+| Team | `playerlist[].team` | `"ORDER"` → blue, `"CHAOS"` → red |
+| Level / death state | `playerlist[].level`, `playerlist[].isDead` | |
+| Items | `playerlist[].items[]` | `itemID` → `itemId`, `displayName`, `price` (may be absent → 0). Also `count`, `slot`, `canUse` (unused) |
+| Scores | `playerlist[].scores` | `kills`, `deaths`, `assists`, `creepScore`, `wardScore`. **No `totalGold`** |
+| Summoner spells | `playerlist[].summonerSpells.summonerSpellOne` / `.summonerSpellTwo` | `displayName` only; no cooldowns. Mapped to `"1"` / `"2"` entries with `cooldownRemainingSec: 0` |
+| Local player | `activeplayer` | Identify the local player in `playerlist` by matching `activeplayer.summonerName`, falling back to `activeplayer.riotId`. Fall back to `players[0]` if no match |
+| Local gold | `activeplayer.currentGold` | Only the local player's `scores.totalGold`; 0 for everyone else |
+| Events | `eventdata.Events[]` | `EventName`, `EventTime` (seconds). `KillerName` / `VictimName` / `Assisters` / `Recipient` may appear. Team/champion are derived from a `KillerName` match against `playerlist[].summonerName`; `Recipient` (e.g. `FirstBlood`) is not used for attribution |
 
-## gameMode / queueId values (synthetic — assumed)
+Observed event names in the capture: `GameStart`, `MinionsSpawning`,
+`ChampionKill` (with `KillerName: "EvoLuci4n"` — note: no riot tag, so it
+does **not** match the `summonerName` `"EvoLuci4n#EUNE"` and is left
+unattributed), `FirstBlood` (with `Recipient` only).
 
-- Summoner's Rift: `gameMode: "CLASSIC"`, `queueId: 420`.
-- ARAM Mayhem: `gameMode: "ARAM"`, `queueId: 1800` (this is the pair Task 4's
-  initial `detectMayhem` checks).
-
-## Augment-related fields
-
-A case-insensitive search for `augment` in both synthetic fixtures finds
-**nothing** — by construction, since they were hand-authored from the known
-shape. This is *not* evidence that real Mayhem captures lack augment keys.
-Re-run the search on a real Mayhem capture before concluding; if nothing
-appears, the augment panel stays "recommended for you" (Task 9), never
-"pick from these three".
-
-## Sample playerList entry (from `fixtures/sr-allgame.json`)
+## Sample playerlist entry (from `fixtures/playerlist.json`)
 
 ```json
 {
-  "championName": "Ahri",
-  "summonerName": "Muhed",
+  "championName": "Riven",
+  "summonerName": "EvoLuci4n#EUNE",
   "team": "ORDER",
-  "level": 9,
+  "level": 4,
   "isDead": false,
   "items": [
-    { "displayName": "Zhonya's Hourglass", "count": 1, "itemID": 3152, "price": 3250, "canUse": true },
-    { "displayName": "Mejai's Soulstealer", "count": 1, "itemID": 6631, "price": 3000, "canUse": true }
+    { "displayName": "Doran's Blade", "itemID": 1055, "price": 450, "slot": 0 },
+    { "displayName": "Stealth Ward", "itemID": 3340, "price": 0, "slot": 6 }
   ],
-  "scores": { "kills": 4, "deaths": 2, "assists": 6, "creepScore": 112, "totalGold": 7800 },
-  "summonerSpells": [
-    { "name": "SummonerFlash", "itemID": 1, "displayName": "Flash", "cooldownExpires": 1764000012000 },
-    { "name": "SummonerDot", "itemID": 6, "displayName": "Ignite", "cooldownExpires": 1764000000000 }
-  ]
+  "scores": { "kills": 1, "deaths": 0, "assists": 0, "creepScore": 10, "wardScore": 0.0 },
+  "summonerSpells": {
+    "summonerSpellOne": { "displayName": "Ignite" },
+    "summonerSpellTwo": { "displayName": "Flash" }
+  }
 }
 ```
 
-## Re-verify checklist (real games, before Task 12)
+## Augment-related fields
 
-- [ ] `gameData.gameTime` / `gameMode` / `queueId` paths and actual SR vs Mayhem values.
-- [ ] Team encoding: `"ORDER"`/`"CHAOS"` strings vs numeric values; map to blue/red accordingly.
-- [ ] `localPlayer` presence and shape in `allgame` vs the `activeplayer` endpoint; how to match the local player in `playerList`.
-- [ ] `items[].itemID`, `scores.*`, `summonerSpells[].cooldownExpires` (epoch ms, including the "ready" value) field names and types.
-- [ ] `events.EventList` shape and `EventName`/`EventTime` names.
-- [ ] Any key containing `augment` (case-insensitive) anywhere in a Mayhem capture.
-- [ ] Extra top-level sections in real captures (e.g. `allPlayers`, `gameData.teams`) and whether the normalizer should ignore them.
-- [ ] Replace both synthetic fixtures with real `.allgame.json` captures; re-run `pnpm test`; flip this document's status to verified.
+A case-insensitive search for `augment` in the real capture finds nothing.
+This capture is not a Mayhem game, so it is still not evidence that Mayhem
+captures lack augment keys. The augment panel stays "recommended for you",
+never "pick from these three", until a real Mayhem capture proves otherwise.

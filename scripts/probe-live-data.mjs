@@ -1,6 +1,6 @@
 // Probe the League live client (https://127.0.0.1:2999/liveclientdata/*).
 // Usage: node scripts/probe-live-data.mjs <output-base>
-// Writes <output-base>.allgame.json, .playerlist.json, .activeplayer.json
+// Writes <output-base>.playerlist.json, .activeplayer.json, .eventdata.json
 // (pretty JSON) and prints a recursive key summary (max depth 3) per endpoint.
 // Exits non-zero with a "no game running" message when the client is unreachable.
 import https from "node:https";
@@ -8,7 +8,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 const HOST = "127.0.0.1:2999";
-const ENDPOINTS = ["allgame", "playerlist", "activeplayer"];
+// allgame returns 404 on current patches; use the three live endpoints.
+const ENDPOINTS = ["playerlist", "activeplayer", "eventdata"];
 const MAX_DEPTH = 3;
 const TIMEOUT_MS = 5000;
 

@@ -1,0 +1,151 @@
+{
+	"abilities": {
+		"E": {
+			"abilityLevel": 1,
+			"displayName": "Valor",
+			"id": "RivenFeint",
+			"rawDescription": "GeneratedTip_Spell_RivenFeint_Description",
+			"rawDisplayName": "GeneratedTip_Spell_RivenFeint_DisplayName"
+		},
+		"Passive": {
+			"displayName": "Runic Blade",
+			"id": "RivenPassive",
+			"rawDescription": "GeneratedTip_Passive_RivenPassive_Description",
+			"rawDisplayName": "GeneratedTip_Passive_RivenPassive_DisplayName"
+		},
+		"Q": {
+			"abilityLevel": 2,
+			"displayName": "Broken Wings",
+			"id": "RivenTriCleave",
+			"rawDescription": "GeneratedTip_Spell_RivenTriCleave_Description",
+			"rawDisplayName": "GeneratedTip_Spell_RivenTriCleave_DisplayName"
+		},
+		"R": {
+			"abilityLevel": 0,
+			"displayName": "Blade of the Exile",
+			"id": "RivenFengShuiEngine",
+			"rawDescription": "GeneratedTip_Spell_RivenFengShuiEngine_Description",
+			"rawDisplayName": "GeneratedTip_Spell_RivenFengShuiEngine_DisplayName"
+		},
+		"W": {
+			"abilityLevel": 1,
+			"displayName": "Ki Burst",
+			"id": "RivenMartyr",
+			"rawDescription": "GeneratedTip_Spell_RivenMartyr_Description",
+			"rawDisplayName": "GeneratedTip_Spell_RivenMartyr_DisplayName"
+		}
+	},
+	"championStats": {
+		"abilityHaste": 11.0,
+		"abilityPower": 0.0,
+		"aoeSizePercentage": 0.0,
+		"armor": 42.965999603271487,
+		"armorPenetrationFlat": 0.0,
+		"armorPenetrationPercent": 1.0,
+		"attackDamage": 86.19499969482422,
+		"attackRange": 125.0,
+		"attackSpeed": 0.6745468974113464,
+		"bonusArmorPenetrationPercent": 1.0,
+		"bonusMagicPenetrationPercent": 1.0,
+		"critChance": 0.0,
+		"critDamage": 200.0,
+		"currentHealth": 405.5967712402344,
+		"healShieldPower": 0.0,
+		"healthRegenRate": 1.9265000820159913,
+		"lifeSteal": 0.0,
+		"magicLethality": 0.0,
+		"magicPenetrationFlat": 0.0,
+		"magicPenetrationPercent": 1.0,
+		"magicResist": 36.64324951171875,
+		"maxHealth": 976.5,
+		"moveSpeed": 340.0,
+		"omnivamp": 0.02500000037252903,
+		"physicalLethality": 0.0,
+		"physicalVamp": 0.0,
+		"resourceMax": 0.0,
+		"resourceRegenRate": 0.0,
+		"resourceType": "NONE",
+		"resourceValue": 0.0,
+		"spellVamp": 0.0,
+		"tenacity": 5.0
+	},
+	"currentGold": 934.8018798828125,
+	"fullRunes": {
+		"generalRunes": [
+			{
+				"displayName": "Conqueror",
+				"id": 8010,
+				"rawDescription": "perk_tooltip_Conqueror",
+				"rawDisplayName": "perk_displayname_Conqueror"
+			},
+			{
+				"displayName": "Triumph",
+				"id": 9111,
+				"rawDescription": "perk_tooltip_9111",
+				"rawDisplayName": "perk_displayname_9111"
+			},
+			{
+				"displayName": "Legend: Haste",
+				"id": 9105,
+				"rawDescription": "perk_tooltip_9105",
+				"rawDisplayName": "perk_displayname_9105"
+			},
+			{
+				"displayName": "Last Stand",
+				"id": 8299,
+				"rawDescription": "perk_tooltip_8234",
+				"rawDisplayName": "perk_displayname_8234"
+			},
+			{
+				"displayName": "Cash Back",
+				"id": 8321,
+				"rawDescription": "perk_tooltip_FuturesMarket",
+				"rawDisplayName": "perk_displayname_FuturesMarket"
+			},
+			{
+				"displayName": "Jack Of All Trades",
+				"id": 8316,
+				"rawDescription": "perk_tooltip_MinionDematerializer",
+				"rawDisplayName": "perk_displayname_MinionDematerializer"
+			}
+		],
+		"keystone": {
+			"displayName": "Conqueror",
+			"id": 8010,
+			"rawDescription": "perk_tooltip_Conqueror",
+			"rawDisplayName": "perk_displayname_Conqueror"
+		},
+		"primaryRuneTree": {
+			"displayName": "Precision",
+			"id": 8000,
+			"rawDescription": "perkstyle_tooltip_7201",
+			"rawDisplayName": "perkstyle_displayname_7201"
+		},
+		"secondaryRuneTree": {
+			"displayName": "Inspiration",
+			"id": 8300,
+			"rawDescription": "perkstyle_tooltip_7203",
+			"rawDisplayName": "perkstyle_displayname_7203"
+		},
+		"statRunes": [
+			{
+				"id": 5007,
+				"rawDescription": "perk_tooltip_StatModCooldownReductionScaling"
+			},
+			{
+				"id": 5008,
+				"rawDescription": "perk_tooltip_StatModAdaptive"
+			},
+			{
+				"id": 5001,
+				"rawDescription": "perk_tooltip_StatModHealthScaling"
+			}
+		]
+	},
+	"level": 4,
+	"riotId": "EvoLuci4n#EUNE",
+	"riotIdGameName": "EvoLuci4n",
+	"riotIdTagLine": "EUNE",
+	"summonerName": "EvoLuci4n#EUNE",
+	"teamRelativeColors": false
+}

@@ -1,0 +1,28 @@
+{
+	"Events": [
+		{
+			"EventID": 0,
+			"EventName": "GameStart",
+			"EventTime": 0.025995299220085145
+		},
+		{
+			"EventID": 1,
+			"EventName": "MinionsSpawning",
+			"EventTime": 30.051481246948243
+		},
+		{
+			"Assisters": [],
+			"EventID": 2,
+			"EventName": "ChampionKill",
+			"EventTime": 136.44390869140626,
+			"KillerName": "EvoLuci4n",
+			"VictimName": "Brand Bot"
+		},
+		{
+			"EventID": 3,
+			"EventName": "FirstBlood",
+			"EventTime": 136.44390869140626,
+			"Recipient": "EvoLuci4n"
+		}
+	]
+}
