@@ -17,7 +17,7 @@ describe("createOverlayService", () => {
     if (!published || "type" in published) throw new Error("expected OverlayState");
     expect(published.game.localPlayer.summonerName).toBe("Muhed");
     expect(published.settings).toEqual(DEFAULT_SETTINGS);
-    expect(published.ddragonVersion).toBeNull();
+    expect(published.ddragonVersion).toBe("15.1.1");
     expect(published.recommendations.objectives).toHaveLength(3);
     service.stop();
   });

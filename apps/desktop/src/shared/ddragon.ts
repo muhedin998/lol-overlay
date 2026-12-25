@@ -1,5 +1,6 @@
-// Fallback: the app service has no cached-version accessor yet, so
-// OverlayState.ddragonVersion is always null; icons use this until then.
+// Last-resort guard only: the service threads the cached catalog version
+// through OverlayState.ddragonVersion; this is used when no catalog has
+// been fetched yet (offline first launch).
 export const FALLBACK_DDRAGON_VERSION = "14.24.1";
 
 export function resolveDdragonVersion(version: string | null): string {

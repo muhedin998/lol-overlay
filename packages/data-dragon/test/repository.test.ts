@@ -43,8 +43,9 @@ describe("DataDragonRepository", () => {
     const repo = new DataDragonRepository(new DataDragonCache(root), fakeFetchJson(["15.1.1"]));
     await repo.ensureLatest();
     const catalog = await repo.getCatalog();
-    expect(catalog?.champions.get("Ahri")?.name).toBe("Ahri");
-    expect(catalog?.items.get(1001)?.goldTotal).toBe(1100);
+    expect(catalog?.version).toBe("15.1.1");
+    expect(catalog?.catalog.champions.get("Ahri")?.name).toBe("Ahri");
+    expect(catalog?.catalog.items.get(1001)?.goldTotal).toBe(1100);
     // Second getCatalog is served from the same cache without new fetches beyond ensureLatest.
     await expect(new DataDragonCache(root).read("15.1.1", "champion")).resolves.toEqual(championJson);
   });
@@ -59,8 +60,8 @@ describe("DataDragonRepository", () => {
     const repo = new DataDragonRepository(cache, failing);
     await expect(repo.ensureLatest()).resolves.toBeUndefined();
     const catalog = await repo.getCatalog();
-    expect(catalog?.champions.get("Ahri")?.name).toBe("Ahri");
-    expect(catalog?.items.get(1001)?.goldTotal).toBe(1100);
+    expect(catalog?.catalog.champions.get("Ahri")?.name).toBe("Ahri");
+    expect(catalog?.catalog.items.get(1001)?.goldTotal).toBe(1100);
   });
 
   it("partial newer download (champion OK, item fails) falls back to the older complete cache", async () => {
@@ -87,9 +88,10 @@ describe("DataDragonRepository", () => {
     const repo = new DataDragonRepository(cache, partial);
     await expect(repo.ensureLatest()).resolves.toBeUndefined();
     const catalog = await repo.getCatalog();
-    expect(catalog?.champions.get("Ahri")?.name).toBe("Ahri");
-    expect(catalog?.champions.get("Lux")).toBeUndefined();
-    expect(catalog?.items.get(1001)?.goldTotal).toBe(1100);
+    expect(catalog?.version).toBe("15.0.1");
+    expect(catalog?.catalog.champions.get("Ahri")?.name).toBe("Ahri");
+    expect(catalog?.catalog.champions.get("Lux")).toBeUndefined();
+    expect(catalog?.catalog.items.get(1001)?.goldTotal).toBe(1100);
   });
 
   it("does not cache a downloaded payload without a data record, and re-fetches it next time", async () => {
@@ -110,8 +112,8 @@ describe("DataDragonRepository", () => {
     championValid = true;
     await repo.ensureLatest();
     const catalog = await repo.getCatalog();
-    expect(catalog?.champions.get("Ahri")?.name).toBe("Ahri");
-    expect(catalog?.items.get(1001)?.goldTotal).toBe(1100);
+    expect(catalog?.catalog.champions.get("Ahri")?.name).toBe("Ahri");
+    expect(catalog?.catalog.items.get(1001)?.goldTotal).toBe(1100);
   });
 
   it("cold cache + network failure returns null and ensureLatest does not throw", async () => {

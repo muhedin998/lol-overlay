@@ -29,6 +29,7 @@ export function createOverlayService(deps: OverlayServiceDeps): OverlayService {
   let settings = deps.settingsStore.load();
   let lastState: OverlayState | null = null;
   let catalog: Catalog | null = null;
+  let ddragonVersion: string | null = null;
   let validPolls = 0;
 
   const poller = createPoller(deps.liveDataSource, settings.pollIntervalMs, {
@@ -45,15 +46,17 @@ export function createOverlayService(deps: OverlayServiceDeps): OverlayService {
     validPolls += 1;
     if (catalog === null || validPolls % CATALOG_REFRESH_EVERY_POLLS === 0) {
       try {
-        catalog = await deps.gameData.getCatalog();
+        const fetched = await deps.gameData.getCatalog();
+        if (fetched !== null) {
+          catalog = fetched.catalog;
+          ddragonVersion = fetched.version;
+        }
       } catch {
         // Keep the last successfully fetched catalog (or null) and publish
         // with it rather than rejecting the fire-and-forget handler.
       }
     }
-    // The GameDataRepository port exposes no cached-version accessor,
-    // so ddragonVersion stays null until the port grows one.
-    lastState = buildOverlayState(game, catalog, settings, deps.augments);
+    lastState = buildOverlayState(game, catalog, settings, deps.augments, ddragonVersion);
     deps.publisher.publish(lastState);
   }
 

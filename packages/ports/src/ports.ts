@@ -6,7 +6,7 @@ export interface LiveDataSource {
 
 export interface GameDataRepository {
   ensureLatest(): Promise<void>;
-  getCatalog(): Promise<Catalog | null>;
+  getCatalog(): Promise<{ catalog: Catalog; version: string } | null>;
 }
 
 export interface SettingsStore {

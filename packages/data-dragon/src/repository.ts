@@ -24,7 +24,7 @@ export class DataDragonRepository implements GameDataRepository {
     }
   }
 
-  async getCatalog(): Promise<Catalog | null> {
+  async getCatalog(): Promise<{ catalog: Catalog; version: string } | null> {
     // Walk newest→oldest so a partial or corrupt newer version falls back
     // to the newest complete cached version.
     for (const version of await this.cache.cachedVersions()) {
@@ -34,7 +34,7 @@ export class DataDragonRepository implements GameDataRepository {
       ]);
       if (championJson === null || itemJson === null) continue;
       try {
-        return parseCatalog(championJson, itemJson);
+        return { catalog: parseCatalog(championJson, itemJson), version };
       } catch {
         // Corrupt cached payload: try the next older version.
       }

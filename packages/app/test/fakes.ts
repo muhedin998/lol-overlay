@@ -32,13 +32,13 @@ export class FakeGameDataRepository implements GameDataRepository {
     if (this.failEnsureLatest) throw new Error("offline");
   }
 
-  async getCatalog(): Promise<Catalog | null> {
+  async getCatalog(): Promise<{ catalog: Catalog; version: string } | null> {
     this.getCatalogCalls += 1;
     if (this.failNextGetCatalog) {
       this.failNextGetCatalog = false;
       throw new Error("cache filesystem error");
     }
-    return CATALOG;
+    return { catalog: CATALOG, version: "15.1.1" };
   }
 }
 
