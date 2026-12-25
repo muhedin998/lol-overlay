@@ -1,4 +1,17 @@
-import type { GameState, PlayerState } from "../src/types.js";
+import type { ChampionInfo, GameState, ItemInfo, PlayerState } from "../src/types.js";
+
+export function makeChampion(overrides: Partial<ChampionInfo> = {}): ChampionInfo {
+  return {
+    name: "Ahri",
+    tags: [],
+    stats: { attackDamage: 60, abilityPower: 0, armor: 21, magicResist: 30, hp: 582 },
+    ...overrides,
+  };
+}
+
+export function makeItem(overrides: Partial<ItemInfo> = {}): ItemInfo {
+  return { id: 1, name: "Item", goldTotal: 1000, stats: {}, tags: [], ...overrides };
+}
 
 export function makePlayer(overrides: Partial<PlayerState> = {}): PlayerState {
   return {

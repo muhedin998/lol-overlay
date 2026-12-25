@@ -3,7 +3,7 @@ import { computeRecommendations } from "../../src/rules/recommendations.js";
 import { makeGameState } from "../factories.js";
 
 describe("computeRecommendations", () => {
-  it("returns diffs and objectives, with Task 8/9 slots stubbed", () => {
+  it("returns diffs and objectives, with Task 9 slots stubbed", () => {
     const state = makeGameState({ gameTimeSec: 100 });
     const catalog = { champions: new Map(), items: new Map() };
     const result = computeRecommendations(state, catalog, []);
@@ -18,6 +18,8 @@ describe("computeRecommendations", () => {
     expect(result.nextItem).toBeNull();
     expect(result.buildPath).toEqual([]);
     expect(result.augmentPicks).toEqual([]);
-    expect(result.enemyThreats).toEqual([]);
+    expect(result.enemyThreats).toEqual([
+      { championName: "Ahri", isDead: false, summonerSpells: [] },
+    ]);
   });
 });
