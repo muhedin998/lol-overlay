@@ -55,7 +55,14 @@ importers:
 
   packages/domain: {}
 
-  packages/live-client: {}
+  packages/live-client:
+    dependencies:
+      '@lol/domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@lol/ports':
+        specifier: workspace:*
+        version: link:../ports
 
   packages/ports:
     dependencies:

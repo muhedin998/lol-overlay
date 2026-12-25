@@ -75,6 +75,40 @@ export default tseslint.config(
     },
   },
   {
+    files: ["packages/live-client/src/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^(?!\\.|node:|@lol/domain$|@lol/ports$).",
+              message:
+                "packages/live-client may import only node builtins, @lol/domain, @lol/ports, and relative paths.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["packages/live-client/test/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^(?!\\.|node:|vitest$|@lol/domain$|@lol/ports$).",
+              message:
+                "live-client tests may import only node builtins, vitest, @lol/domain, @lol/ports, and relative paths.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ["packages/ports/test/**/*.ts"],
     rules: {
       "no-restricted-imports": [
