@@ -58,7 +58,9 @@ status UNVERIFIED). Before trusting them, capture real ones:
 node scripts/probe-live-data.mjs fixtures/sr
 node scripts/probe-live-data.mjs fixtures/mayhem
 # Copy the .allgame.json captures over fixtures/sr-allgame.json and
-# fixtures/mayhem-allgame.json
+# fixtures/mayhem-allgame.json (PowerShell, on Windows):
+Copy-Item fixtures\sr.allgame.json fixtures\sr-allgame.json
+Copy-Item fixtures\mayhem.allgame.json fixtures\mayhem-allgame.json
 pnpm test
 ```
 

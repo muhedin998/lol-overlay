@@ -43,6 +43,15 @@ async function renderControlApp(): Promise<void> {
 }
 
 describe("ControlApp", () => {
+  it("renders with default settings when getSettings rejects", async () => {
+    window.overlay.getSettings = async (): Promise<Settings> => {
+      throw new Error("ipc unavailable");
+    };
+    await renderControlApp();
+    expect(container.querySelector('input[data-testid="panel-topBar"]')).not.toBeNull();
+    expect(container.textContent).toContain(DEFAULT_SETTINGS.hotkey);
+  });
+
   it("renders a checkbox per panel and the hotkey read-only", async () => {
     await renderControlApp();
     for (const id of ["topBar", "teamItems", "yourBuild", "augments", "yourStats", "enemyThreats", "objectives"]) {

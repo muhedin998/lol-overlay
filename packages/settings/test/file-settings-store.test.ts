@@ -59,6 +59,40 @@ describe("FileSettingsStore.save", () => {
     expect(loaded.panels.topBar).toBe(true);
   });
 
+  it("clamps out-of-range opacity into [0.3, 1.0]", () => {
+    const store = new FileSettingsStore(tempPath());
+    expect(store.save({ opacity: 99 }).opacity).toBe(1.0);
+    expect(store.save({ opacity: 0.1 }).opacity).toBe(0.3);
+    expect(store.load().opacity).toBe(0.3);
+  });
+
+  it("falls back to the default pollIntervalMs for non-positive values", () => {
+    const store = new FileSettingsStore(tempPath());
+    expect(store.save({ pollIntervalMs: 0 }).pollIntervalMs).toBe(1000);
+    expect(store.save({ pollIntervalMs: -5 }).pollIntervalMs).toBe(1000);
+    expect(store.save({ pollIntervalMs: Number.NaN }).pollIntervalMs).toBe(1000);
+    expect(store.save({ pollIntervalMs: 250 }).pollIntervalMs).toBe(250);
+  });
+
+  it("drops unknown panel ids and non-boolean panel values", () => {
+    const store = new FileSettingsStore(tempPath());
+    const saved = store.save({
+      panels: { augments: false, bogus: true, topBar: "no" } as never,
+    });
+    expect(saved.panels.augments).toBe(false);
+    expect(saved.panels.topBar).toBe(true);
+    expect(Object.keys(saved.panels).sort()).toEqual(
+      ["topBar", "teamItems", "yourBuild", "augments", "yourStats", "enemyThreats", "objectives"].sort(),
+    );
+  });
+
+  it("keeps the current hotkey when the patch hotkey is empty or not a string", () => {
+    const store = new FileSettingsStore(tempPath());
+    store.save({ hotkey: "F10" });
+    expect(store.save({ hotkey: "" }).hotkey).toBe("F10");
+    expect(store.save({ hotkey: 42 } as never).hotkey).toBe("F10");
+  });
+
   it("creates missing parent directories", () => {
     const dir = mkdtempSync(join(tmpdir(), "lol-settings-"));
     const store = new FileSettingsStore(join(dir, "nested", "deeper", "settings.json"));

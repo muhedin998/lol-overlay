@@ -14,6 +14,12 @@ describe("overlayWindowOptions", () => {
     expect(options.height).toBe(1080);
   });
 
+  it("passes through workArea x/y instead of hardcoding 0,0", () => {
+    const options = overlayWindowOptions({ x: 1920, y: 100, width: 1920, height: 1080 });
+    expect(options.x).toBe(1920);
+    expect(options.y).toBe(100);
+  });
+
   it("isolates the renderer with a preload script", () => {
     const options = overlayWindowOptions({ width: 800, height: 600 });
 

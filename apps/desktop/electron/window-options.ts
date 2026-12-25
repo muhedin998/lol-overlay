@@ -12,12 +12,14 @@ export function configureOverlayWindow(
 }
 
 // `rect` is the display (or, later, game-window) area the overlay covers.
-export function overlayWindowOptions(rect: { width: number; height: number }): BrowserWindowConstructorOptions {
+export function overlayWindowOptions(
+  rect: { x?: number; y?: number; width: number; height: number },
+): BrowserWindowConstructorOptions {
   return {
     width: rect.width,
     height: rect.height,
-    x: 0,
-    y: 0,
+    x: rect.x ?? 0,
+    y: rect.y ?? 0,
     transparent: true,
     frame: false,
     alwaysOnTop: true,

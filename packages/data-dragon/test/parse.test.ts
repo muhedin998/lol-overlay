@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCatalog } from "../src/parse.js";
+import { isValidGameDataJson, parseCatalog } from "../src/parse.js";
 
 const championJson = {
   version: "15.1.1",
@@ -61,6 +61,12 @@ describe("parseCatalog", () => {
     };
     const catalog = parseCatalog(messy, { data: {} });
     expect(catalog.champions.size).toBe(0);
+  });
+
+  it("throws on an array data payload instead of yielding an empty catalog", () => {
+    expect(() => parseCatalog({ data: [] }, itemJson)).toThrowError("invalid Data Dragon payload");
+    expect(() => parseCatalog(championJson, { data: [] })).toThrowError("invalid Data Dragon payload");
+    expect(isValidGameDataJson({ data: [] })).toBe(false);
   });
 
   it("throws on a payload missing the data key", () => {

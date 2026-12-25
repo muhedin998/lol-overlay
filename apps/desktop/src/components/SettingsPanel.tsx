@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { PanelId, Settings } from "@lol/domain";
+import { DEFAULT_SETTINGS, type PanelId, type Settings } from "@lol/domain";
 
 const PANEL_IDS: PanelId[] = ["topBar", "teamItems", "yourBuild", "augments", "yourStats", "enemyThreats", "objectives"];
 
@@ -18,9 +18,15 @@ export function SettingsPanel(): React.JSX.Element | null {
 
   useEffect(() => {
     let cancelled = false;
-    void window.overlay.getSettings().then((loaded) => {
-      if (!cancelled) setSettings(loaded);
-    });
+    void window.overlay
+      .getSettings()
+      .then((loaded) => {
+        if (!cancelled) setSettings(loaded);
+      })
+      .catch(() => {
+        // Main process unreachable: show defaults rather than a blank panel.
+        if (!cancelled) setSettings({ ...DEFAULT_SETTINGS, panels: { ...DEFAULT_SETTINGS.panels } });
+      });
     return () => {
       cancelled = true;
     };

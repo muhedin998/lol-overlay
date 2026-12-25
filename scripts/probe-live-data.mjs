@@ -66,7 +66,7 @@ for (const endpoint of ENDPOINTS) {
   try {
     data = await fetchJson(endpoint);
   } catch (err) {
-    if (err.code === "ECONNREFUSED") {
+    if (err.code === "ECONNREFUSED" && endpoint === ENDPOINTS[0]) {
       console.error(`Error: connection refused by https://${HOST}/liveclientdata/${endpoint} — no game running.`);
     } else if (endpoint === ENDPOINTS[0]) {
       console.error(`Error: could not fetch https://${HOST}/liveclientdata/${endpoint} (${err.message}) — no game running or live client unavailable.`);
