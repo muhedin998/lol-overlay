@@ -43,6 +43,17 @@ describe("computeTeamDiffs", () => {
     });
   });
 
+  it("also counts TurretKilled (live-feed name) for towers", () => {
+    const state = makeGameState({
+      events: [
+        { name: "TurretKilled", timeSec: 100, team: "red" },
+        { name: "TurretKilled", timeSec: 200, team: "blue" },
+        { name: "TurretKilled", timeSec: 300, team: "blue" },
+      ],
+    });
+    expect(computeTeamDiffs(state).towerDiff).toBe(1);
+  });
+
   it("returns all zeros for empty players and events", () => {
     expect(computeTeamDiffs(makeGameState({ players: [], events: [] }))).toEqual({
       goldDiff: 0,

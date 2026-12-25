@@ -1,6 +1,6 @@
 import { app, BrowserWindow, globalShortcut, ipcMain, screen } from "electron";
 import { join } from "node:path";
-import { createOverlayService, loadAugments } from "@lol/app";
+import { AUGMENTS, createOverlayService } from "@lol/app";
 import { DataDragonCache, DataDragonRepository, defaultFetchJson } from "@lol/data-dragon";
 import type { Settings } from "@lol/domain";
 import { LiveClientDataSource } from "@lol/live-client";
@@ -27,7 +27,7 @@ void app.whenReady().then(() => {
     liveDataSource: new LiveClientDataSource(),
     gameData,
     settingsStore,
-    augments: loadAugments(),
+    augments: AUGMENTS,
     publisher: {
       publish: (state) => {
         if (overlayWindow !== null && !overlayWindow.isDestroyed()) {

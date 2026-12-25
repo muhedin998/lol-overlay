@@ -105,6 +105,42 @@ describe("createPoller", () => {
     expect(source.fetchAllGame).toHaveBeenCalledTimes(1);
   });
 
+  it("skips ticks while a fetch is in flight, publishing exactly once", async () => {
+    let resolveFetch!: (value: unknown) => void;
+    const source = makeSource(() => new Promise((resolve) => { resolveFetch = resolve; }));
+    const callbacks = makeCallbacks();
+    const poller = createPoller(source, 1000, callbacks);
+
+    poller.start();
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(source.fetchAllGame).toHaveBeenCalledTimes(1);
+    expect(callbacks.onState).not.toHaveBeenCalled();
+
+    resolveFetch(VALID);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(callbacks.onState).toHaveBeenCalledTimes(1);
+
+    // Fetching resumes on the next tick after completion.
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(source.fetchAllGame).toHaveBeenCalledTimes(2);
+    poller.stop();
+  });
+
+  it("does not call back after stop() during an in-flight fetch", async () => {
+    let resolveFetch!: (value: unknown) => void;
+    const source = makeSource(() => new Promise((resolve) => { resolveFetch = resolve; }));
+    const callbacks = makeCallbacks();
+    const poller = createPoller(source, 1000, callbacks);
+
+    poller.start();
+    poller.stop();
+    resolveFetch(VALID);
+    await vi.advanceTimersByTimeAsync(100);
+
+    expect(callbacks.onState).not.toHaveBeenCalled();
+    expect(callbacks.onNoGame).not.toHaveBeenCalled();
+  });
+
   it("double start() does not create a second interval", async () => {
     const source = makeSource();
     const callbacks = makeCallbacks();

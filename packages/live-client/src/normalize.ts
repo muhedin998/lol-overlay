@@ -56,12 +56,19 @@ function normalizePlayer(raw: RawRecord, now: number): PlayerState {
   };
 }
 
-function normalizeEvents(raw: RawRecord): GameEvent[] {
+function normalizeEvents(raw: RawRecord, players: PlayerState[]): GameEvent[] {
   if (!isRecord(raw.events) || !Array.isArray(raw.events.EventList)) return [];
+  const bySummonerName = new Map(players.map((player) => [player.summonerName, player]));
   const events: GameEvent[] = [];
   for (const entry of raw.events.EventList) {
     if (!isRecord(entry) || typeof entry.EventName !== "string") continue;
-    events.push({ name: entry.EventName, timeSec: num(entry.EventTime) });
+    const event: GameEvent = { name: entry.EventName, timeSec: num(entry.EventTime) };
+    const killer = typeof entry.KillerName === "string" ? bySummonerName.get(entry.KillerName) : undefined;
+    if (killer) {
+      event.team = killer.team;
+      event.championName = killer.championName;
+    }
+    events.push(event);
   }
   return events;
 }
@@ -69,7 +76,7 @@ function normalizeEvents(raw: RawRecord): GameEvent[] {
 export function normalizeAllGame(raw: unknown, now: number = Date.now()): GameState | null {
   if (!isRecord(raw)) return null;
   const gameData = raw.gameData;
-  if (!isRecord(gameData) || typeof gameData.gameTime !== "number") return null;
+  if (!isRecord(gameData) || typeof gameData.gameTime !== "number" || !Number.isFinite(gameData.gameTime)) return null;
   if (!Array.isArray(raw.playerList)) return null;
   const players = raw.playerList.filter(isRecord).map((player) => normalizePlayer(player, now));
   if (players.length === 0) return null;
@@ -87,6 +94,6 @@ export function normalizeAllGame(raw: unknown, now: number = Date.now()): GameSt
     isMayhem: detectMayhem(gameData),
     localPlayer,
     players,
-    events: normalizeEvents(raw),
+    events: normalizeEvents(raw, players),
   };
 }

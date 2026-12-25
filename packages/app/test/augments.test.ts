@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { loadAugments } from "../src/augments.js";
+import { AUGMENTS } from "../src/augments.js";
 
-describe("loadAugments", () => {
+describe("AUGMENTS", () => {
   it("loads the domain augments.json as AugmentDef entries", () => {
-    const augments = loadAugments();
-    expect(augments.length).toBeGreaterThan(0);
-    expect(augments[0]).toMatchObject({
+    expect(AUGMENTS.length).toBeGreaterThan(0);
+    expect(AUGMENTS[0]).toMatchObject({
       id: expect.any(String),
       name: expect.any(String),
       damageTypes: expect.any(Array),

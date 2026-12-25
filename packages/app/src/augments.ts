@@ -1,8 +1,6 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import type { AugmentDef } from "@lol/domain";
+import augmentsJson from "../../domain/src/augments.json" with { type: "json" };
 
-export function loadAugments(): AugmentDef[] {
-  const path = fileURLToPath(new URL("../../domain/src/augments.json", import.meta.url));
-  return JSON.parse(readFileSync(path, "utf8")) as AugmentDef[];
-}
+// Bundled as a module constant: resolving augments.json by filesystem path
+// from import.meta.url breaks once Vite bundles main into dist-electron/.
+export const AUGMENTS: AugmentDef[] = augmentsJson as AugmentDef[];

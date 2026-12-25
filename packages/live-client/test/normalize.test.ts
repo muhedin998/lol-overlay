@@ -64,8 +64,26 @@ describe("normalizeAllGame", () => {
   it("maps events and ignores unknown fields", () => {
     const state = normalizeAllGame(sr, NOW)!;
     expect(state.events).toHaveLength(6);
-    expect(state.events[0]).toEqual({ name: "FirstBlood", timeSec: 218.4 });
-    expect(state.events[3]).toEqual({ name: "TurretKilled", timeSec: 612.3 });
+    expect(state.events[0]).toEqual({ name: "FirstBlood", timeSec: 218.4, team: "blue", championName: "Ahri" });
+    expect(state.events[3]).toEqual({ name: "TurretKilled", timeSec: 612.3, team: "blue", championName: "Jinx" });
+  });
+
+  it("derives team/championName from KillerName and omits them for unknown killers", () => {
+    const state = normalizeAllGame(
+      {
+        gameData: { gameTime: 10 },
+        playerList: [{ championName: "Ahri", summonerName: "Muhed", team: "ORDER" }],
+        events: { EventList: [{ EventName: "ChampionKill", EventTime: 5, KillerName: "Ghost" }] },
+      },
+      NOW,
+    )!;
+    expect(state.events).toEqual([{ name: "ChampionKill", timeSec: 5 }]);
+  });
+
+  it("returns null for NaN or infinite gameTime", () => {
+    const base = { playerList: [{ championName: "Ahri", summonerName: "Muhed", team: "ORDER" }] };
+    expect(normalizeAllGame({ ...base, gameData: { gameTime: Number.NaN } })).toBeNull();
+    expect(normalizeAllGame({ ...base, gameData: { gameTime: Infinity } })).toBeNull();
   });
 
   it("returns null when gameData or playerList is missing", () => {
